@@ -424,10 +424,9 @@ var PRICE = '$29';
    page, so they can't be cracked offline. build.py writes them to gift_hashes.json for the server (apps/_whop-api/sync_gifts.py).
    giftAsk(h) asks the server once; GIFT keeps the old call sites working. */
 var GIFT_OK = {};
-function giftAsk(h){ return fetch('https://app-bizz-api.whop.site/api/verify', {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify({app:APP_KEY, gift:h})}).then(function(r){ return r.json(); }).then(function(j){ GIFT_OK[h] = !!(j && j.ok && j.valid); return GIFT_OK[h]; }, function(){ return false; }); }
+function giftAsk(h){ return fetch('https://app-bizz-api.whop.site/api/verify', {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify({app:APP_KEY, gift:h})}).then(function(r){ if(!r.ok) throw new Error('http ' + r.status); return r.json(); }).then(function(j){ if(!j || !j.ok) throw new Error('bad reply'); GIFT_OK[h] = !!j.valid; return GIFT_OK[h]; }); }   // rejects when the check itself failed: that is not a wrong code (11-30)
 var GIFT = { indexOf: function(h){ return GIFT_OK[h] ? 0 : -1; }, some: function(){ return true; }, length: 1 };
 var GIFT_LEGACY = [];   // build.py leaves this empty
-var PASSVIA = {'007c5319':'bo2-e4a8b','01b952a8':'bo2-f7f1f','04d45d75':'bo2-f94ff','0587241b':'bo2-f0665','074c7997':'bo2-m108c','079273ae':'bo2-f6a1d','0813648c':'bo2-a42ce','0a3ec570':'bo2-e2720','101ca0e8':'bo2-fc9f0','120782cc':'bo2-fc347','12a9fcac':'bo2-e708a','15617381':'bo2-f29a3','169c8e15':'bo2-e79b7','1ee5d957':'bo2-m4307','2035b4d8':'bo2-f8115','20a66771':'bo2-f7481','237d1594':'bo2-af7f5','24cb65b2':'bo2-af872','29aaba5e':'bo2-f9976','2c047aa8':'bo2-fb739','2f62a289':'bo2-mf306','3083d21a':'bo2-f8ad1','31140b45':'bo2-e12a1','31676752':'bo2-e86c6','3330d999':'bo2-m8209','34fe7b98':'bo2-f063d','369ddb7c':'bo2-e56f6','3a0af228':'bo2-ec85e','3be64619':'bo2-f6a0e','4116691c':'bo2-f7dca','44a4fcf8':'bo2-ad6e0','45796cb8':'bo2-a1415','4662d88d':'bo2-ab3bd','487dd113':'bo2-ad102','48a22e86':'bo2-eebf4','4cf568b5':'bo2-ff8e9','4de5d035':'bo2-e6f45','4f40a975':'bo2-f58ed','4ffae2dc':'bo2-e8542','515e326a':'bo2-ef98b','59c5afe3':'bo2-f3d74','5c3258c0':'bo2-mece0','5e50591d':'bo2-e521f','6066da8f':'bo2-m3874','609551f5':'bo2-f5dd7','63941ec1':'bo2-fa40d','6403f6e0':'bo2-f9bae','64364eec':'bo2-f8f56','64eac201':'bo2-ea020','6636d4d2':'bo2-e2655','66977dc6':'bo2-fdb5c','6871681e':'bo2-fedbe','68f5d296':'bo2-fa764','6aa1a179':'bo2-f912b','730f083e':'bo2-a4db6','768d6ab3':'bo2-eb2b3','7886cd49':'bo2-f4b41','7cfad750':'bo2-e8d32','827a05fa':'bo2-f4288','842acd5c':'bo2-e24c0','858de772':'bo2-efb5e','86205991':'bo2-fb770','870d8d60':'bo2-f15ba','8908f583':'bo2-f5043','8b3f3d40':'bo2-f8227','8bd3f98d':'bo2-eecc9','8c7108b0':'bo2-ff814','8edee085':'bo2-m5a1a','8fd003b1':'bo2-a5c04','92e3eb37':'bo2-ef28b','92f6d831':'bo2-f5476','937dbabb':'bo2-f483d','9522aab2':'bo2-f5317','96916ed4':'bo2-f8a7e','9a7f658e':'bo2-f2460','9fad8825':'bo2-f532a','9fdbc1f1':'bo2-mdbbd','a087362d':'bo2-e28e3','a1b4ec5d':'bo2-f1377','a31429ea':'bo2-ea007','a63d925e':'bo2-md72b','a675ea14':'bo2-f99ed','a6991573':'bo2-me35b','a7583736':'bo2-fc02b','a8ccadc7':'bo2-f45f7','aab276d4':'bo2-e5457','aacb13c7':'bo2-f38aa','ab74501a':'bo2-f9d40','ad8e177a':'bo2-a157f','aea9fc07':'bo2-a4922','be95ed69':'bo2-e1e51','c1e35af2':'bo2-e6bcb','c5876c1d':'bo2-e9041','c626e761':'bo2-e20bb','c9672875':'bo2-fb75b','c9a4710f':'bo2-f0656','cb21e33a':'bo2-e6192','ccfc643e':'bo2-f42c0','ce238caa':'bo2-m1a29','d2e88665':'bo2-ed67a','d513c223':'bo2-aec30','d981595b':'bo2-f522b','db02bc4b':'bo2-fd665','db56df8b':'bo2-f5194','dcde98f5':'bo2-a1e43','ddfafb9a':'bo2-e80ee','de6d8f23':'bo2-f3b75','decce32d':'bo2-e79b8','df4ee850':'bo2-aab03','e2d7ae39':'bo2-af071','e32ca690':'bo2-f68e0','e5fddd53':'bo2-a56c5','e61d4557':'bo2-a5fab','e83e6ab5':'bo2-f9a32','e8ca9324':'bo2-e7d10','eacdcee6':'bo2-f4eaf','eba444dc':'bo2-e75dc','f1f52405':'bo2-e02e5','f5655357':'bo2-e9bb2','f58ab713':'bo2-ed788','f5d3804e':'bo2-f6970','f80a1653':'bo2-a7c88','fc7b5b53':'bo2-fe9dc','ff6b11f0':'bo2-f8688'};   // first 8 hex of each letter's pass-on code's hash -> that letter's via code (r5: a pass-on code used = a share)
 var KEY = 'bo.v2', PROKEY = 'bo.pro', FREE_BOOK = 3;
 
 /* ---------- measurement (GoatCounter). Same pattern as Handbell Chart / Family Formals: ?via follows the visitor down the funnel;
@@ -490,7 +489,8 @@ function once(n, scope){   // 's' = once per visit (a reload is not a new visit)
 }
 function track(name){
   try{
-    if((name === 'tool-start' || name === 'pro-gift') && SHARE_EV){ var se = SHARE_EV; SHARE_EV = ''; lsSet('bo.shp', null); once(se, 'l'); }   // someone the link was passed to really used it
+    if(name === 'tool-start' && SHARE_EV){ var se = SHARE_EV, mine = lsGet('bo.own', []); SHARE_EV = ''; lsSet('bo.shp', null);
+      if(!(Array.isArray(mine) && mine.indexOf(se.slice(4, -2)) >= 0)) once(se, 'l'); }   // not if this browser opened that person's own link meanwhile, e.g. in another tab (11-30) // someone the link was passed to really used it (typing a gift code alone is not use: user 11-30)
     if(SRC && FUNNEL_EV[name]){ QUEUE.push(name + '.' + GROUP); if(PER && PER_TAG && PER_EV[name]) QUEUE.push(name + '.' + PER); }
     if(SELFTEST){ if(name.indexOf('via-') === 0) QUEUE.push(name); else if(!FUNNEL_EV[name]) QUEUE.push(name + '.' + SRC); drain(); return; }   // self-test: tagged names only
     QUEUE.push(name); drain();
@@ -827,11 +827,10 @@ function unlock(){
     sha256hex(v.toUpperCase().replace(/\s+/g, '')).then(function(hx){ return giftAsk(hx).then(function(){ return hx; }); }).then(function(hx){
       unlocking = false;
       if(GIFT.indexOf(hx) >= 0){ PRO = {gift: hx.slice(0, 12)};
-        var pv = PASSVIA[hx.slice(0, 8)], own = lsGet('bo.own', []);   // a letter's pass-on code, used by someone other than its recipient
-        if(pv && !(Array.isArray(own) && own.indexOf(pv) >= 0)) once('via-' + pv + '-s', 'l');
+        // 11-30 (user): a code used in another browser is no longer counted as a share; gift-<sha8> still says which code it was
         track('pro-gift'); track('gift-' + hx.slice(0, 8)); unlocked('Pro unlocked. Enjoy!'); }
       else msg.innerHTML = '<span class="err">That code didn\'t match. Check the letter, or use the email you paid with.</span>';
-    }, function(){ unlocking = false; });
+    }).catch(function(){ unlocking = false; msg.innerHTML = '<span class="err">Couldn\'t reach the checker. Check your connection and try again in a few minutes.</span>'; });
     return;
   }
   unlocking = true; msg.textContent = 'Checking…';
@@ -842,7 +841,7 @@ function unlock(){
       if(j && j.ok && j.valid){ PRO = {email: v.toLowerCase()}; track('pro-unlocked'); unlocked('Pro unlocked. Thank you!'); }
       else if(j && j.ok){ track('pro-notfound'); msg.innerHTML = '<span class="err">No purchase found for that email. Use the email you typed at checkout. Just paid? Wait a minute and try again.</span>'; }
       else throw new Error('bad reply');
-    }).catch(function(){ unlocking = false; msg.innerHTML = '<span class="err">Couldn\'t reach the checker. Check your connection and try again.</span>'; });
+    }).catch(function(){ unlocking = false; msg.innerHTML = '<span class="err">Couldn\'t reach the checker. Check your connection and try again in a few minutes.</span>'; });
 }
 
 /* ---------- outputs ---------- */
@@ -936,6 +935,10 @@ document.addEventListener('pointercancel', function(){ pointerDown = false; setT
 function downloadBackup(prefix){
   var blob = new Blob([JSON.stringify(S, null, 1)], {type: 'application/json'}), a = document.createElement('a');
   a.href = URL.createObjectURL(blob); a.download = prefix + new Date().toISOString().slice(0, 10) + '.json'; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+function counted(n, w){ return n + ' ' + w + (n === 1 ? '' : 's'); }
+function hasOwn(){   // something of the visitor's own that a restored backup would replace
+  return !S.example && (S.flowers.length > 0 || S.book.length > 0 || S.events.length > 1 || S.events.some(function(e){ return e.name || e.pieces.some(function(p){ return p.name || p.recipe.some(function(r){ return r.f || r.n; }); }); }));
 }
 function intOrBlank(v, max){ return v === '' ? '' : Math.max(0, Math.min(max, Math.floor(+v) || 0)); }
 
@@ -1067,18 +1070,52 @@ document.addEventListener('click', function(e){
   if(t.id === 'btnRestore'){
     var f = document.createElement('input'); f.type = 'file'; f.accept = '.json,application/json';
     f.onchange = function(){ var rd = new FileReader(); rd.onload = function(){ try{ var o = JSON.parse(rd.result); if(!valid(o)) throw 0;
-      if(!S.example && !confirm('Replace what is in Bunch Order now with this backup?')) return; o.example = false; S = o; touched = true; built = true; save(); renderAll(); track('restore'); say('Backup restored.'); }catch(err){ say('That file is not a Bunch Order backup.'); } }; if(f.files[0]) rd.readAsText(f.files[0]); };
+      o.example = false;
+      if(hasOwn() && JSON.stringify(o) !== JSON.stringify(S) && !confirm('Replace everything in Bunch Order on this device with this backup?\n\nWhat is here now (' + counted(S.events.length, 'event') + ', ' + counted(S.flowers.length, 'flower') + ', ' + counted(S.book.length, 'saved recipe') + ') will be gone. To keep it, cancel and save a backup first.')) return; S = o; touched = true; built = true; save(); renderAll(); track('restore'); say('Backup restored.'); }catch(err){ say('That file is not a Bunch Order backup.'); } }; if(f.files[0]) rd.readAsText(f.files[0]); };
     f.click(); return;
   }
 });
 document.addEventListener('keydown', function(e){ if(e.target && e.target.id === 'proKey' && e.key === 'Enter') unlock(); });
-window.addEventListener('storage', function(e){   // another tab saved: take it, unless the visitor is typing here
-  if(e.key === PROKEY){ PRO = lsGet(PROKEY, null); renderPad(); renderPro(); return; }
-  if(e.key !== KEY) return;
-  var o = lsGet(KEY, null); if(!valid(o)) return;
-  var a = document.activeElement; if(a && /INPUT|SELECT|TEXTAREA/.test(a.tagName)) return;
-  S = o; renderAll();
-});
+/* ---------- another tab (or a backup restored on /my/) changed the saved data (11-30, audit B6) ----------
+   The new data is taken at once, so this tab never writes its old copy over it. The page is redrawn at once too, except while the
+   visitor is typing: then when they leave the field. Their place (which event/show/piece is open, cursor, selection) stays. */
+var LATE = false, LEFT = false, PTR = false, EAT = false;
+function isField(el){ return !!el && (/^(TEXTAREA|SELECT)$/.test(el.tagName) || (el.tagName === 'INPUT' && !/^(checkbox|radio|button|submit|file|range)$/.test(el.type))); }
+function readSaved(){
+  if(!$('storeWarn').hidden) return false;   // this tab could not save its own work: don't drop it
+  var o = lsGet(KEY, null), sel = S.sel; if(!valid(o)) return false;
+  if(o.events.some(function(e){ return e.id === sel; })) o.sel = sel;
+  S = o; return true;
+}
+function rowId(el){   // what the field writes to
+  var d = el && el.dataset || {}, r = d.rn || d.rf, x;
+  if(r){ x = rowRef(r); return x ? r + '|' + x.p.recipe.map(function(z){ return z.f; }).join() : ''; }
+  if(d.pname || d.pqty) return findPiece(d.pname || d.pqty) ? d.pname || d.pqty : '';
+  x = d.fname || d.fgroup || d.funit || d.fsize || d.fprice || d.fonhand || d.fbuf || d.fsup; if(x) return flower(x) ? x : '';
+  return el && (el.id === 'evName' || el.id === 'evDate') ? ev().id : '-';
+}
+function drawSaved(){ $('exNote').hidden = !S.example; renderTabs(); renderSheet(); renderFlowers(); renderPad(); }
+function redraw(){
+  LATE = LEFT = false;
+  var a = document.activeElement, q = '', s = null, b = null;
+  if(a && a !== document.body){ q = Array.prototype.map.call(a.attributes, function(x){ return x.name.indexOf('data-') === 0 ? '[' + x.name + '="' + x.value + '"]' : ''; }).join(''); try{ s = [a.selectionStart, a.selectionEnd]; }catch(e){} }
+  drawSaved();
+  if(!a || a === document.body || document.activeElement === a) return;
+  try{ b = a.id ? document.getElementById(a.id) : q ? document.querySelector(q) : null;
+    if(b){ b.focus({preventScroll: true}); if(s && s[0] != null) b.setSelectionRange(s[0], s[1]); else if(isField(b) && b.select) b.select(); } }catch(e){}
+}
+function drawWhenFree(){ if(!isField(document.activeElement) || !document.hasFocus()) redraw(); else LATE = true; }
+function takeSaved(){
+  var a = document.activeElement, id = rowId(a); if(!readSaved()) return;
+  if(document.activeElement === a && rowId(a) === id) drawWhenFree(); else redraw();   // the row being typed in moved or went away: redraw now
+}
+window.addEventListener('storage', function(e){ if(e.key === KEY) takeSaved(); else if(e.key === PROKEY) takePro(); });
+window.addEventListener('pageshow', function(e){ if(e.persisted){ takePro(); takeSaved(); } });   // Back button: the page slept while the data changed
+document.addEventListener('focusout', function(){ if(LATE){ LEFT = true; setTimeout(function(){ if(LATE && !PTR) redraw(); }, 0); } });
+document.addEventListener('pointerdown', function(e){ PTR = true; EAT = false; if(LATE && !isField(e.target)){ redraw(); EAT = !document.documentElement.contains(e.target); } }, true);   // a button drawn before the change must not act on the new data
+['pointerup', 'pointercancel'].forEach(function(n){ document.addEventListener(n, function(){ PTR = false; if(LATE && LEFT) setTimeout(function(){ if(LATE) redraw(); }, 0); }, true); });
+window.addEventListener('click', function(e){ if(EAT){ EAT = false; e.stopPropagation(); e.preventDefault(); } }, true);
+function takePro(){ PRO = lsGet(PROKEY, null); renderPad(); renderPro(); }
 
 renderAll();
 try{ var seenPro = false; new IntersectionObserver(function(es){ es.forEach(function(x){ if(x.isIntersecting && !seenPro && !isPro() && !autoScrolled && (touched || window.scrollY > 300)){ seenPro = true; track('pro-view'); } }); }).observe($('proSec')); }catch(e){}
