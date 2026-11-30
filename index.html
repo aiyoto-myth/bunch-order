@@ -458,22 +458,26 @@ var SELFTEST = SRC.indexOf('selftest') === 0;
    r4 review (review/r4_tracking.md) fixes: share only after use, per-recipient hit first, first hit after 0.7 s, "seen" marked
    only once a hit has left, queue flushed on pagehide, bought-return keeps its source across Whop's new tab. */
 var CODE_RE = /^((?:bo|selftest)[0-9]+)-([a-z0-9]{5})(-s)?$/;
+function codeOf(v){   // {g: batch, me: the recipient's own code, s: pass-on link}. 11-30: bulk-list letters use bob0001 / bob0001-s, batch bob (no per-recipient funnel tags)
+  var m = CODE_RE.exec(v); if(m) return {g: m[1], me: m[1] + '-' + m[2], s: !!m[3]};
+  m = /^(bob\d{4})(-s)?$/.exec(v); return m ? {g: 'bob', me: m[1], s: !!m[2], bulk: true} : null;
+}
 var VIA_EV = [], SHARE_EV = '';
 (function(){
-  var m = CODE_RE.exec(SRC); if(!m) return;
-  var me = m[1] + '-' + m[2], own = lsGet('bo.own', []); if(!Array.isArray(own)) own = [];
-  if(m[3] && own.indexOf(me) >= 0){ SRC = me; try{ sessionStorage.setItem('bo.src', SRC); }catch(e){} }   // own pass-on link: their own visit
+  var m = codeOf(SRC); if(!m) return;
+  var me = m.me, own = lsGet('bo.own', []); if(!Array.isArray(own)) own = [];
+  if(m.s && own.indexOf(me) >= 0){ SRC = me; try{ sessionStorage.setItem('bo.src', SRC); }catch(e){} }   // own pass-on link: their own visit
   if(SRC === me && !SELFTEST && own.indexOf(me) < 0){ own.push(me); lsSet('bo.own', own.slice(-5)); }
   if(SRC === me){ var sp0 = lsGet('bo.shp', null); if(sp0 && sp0.e === 'via-' + me + '-s') lsSet('bo.shp', null); }   // it was them all along
   if(!VIA_RAW) return;                                    // only a visit that arrived on the link counts as one
-  if(SRC === me) VIA_EV = [['via-' + me, 'l'], ['via-' + m[1], 's']];
-  else { VIA_EV = [['via-' + m[1] + 's', 's']]; SHARE_EV = 'via-' + SRC; if(!SELFTEST) lsSet('bo.shp', {e: SHARE_EV, t: Date.now()}); }
+  if(SRC === me) VIA_EV = [['via-' + me, 'l'], ['via-' + m.g, 's']];
+  else { VIA_EV = [['via-' + m.g + 's', 's']]; SHARE_EV = 'via-' + SRC; if(!SELFTEST) lsSet('bo.shp', {e: SHARE_EV, t: Date.now()}); }
 })();
 if(!SHARE_EV && !VIA_RAW){   // r5: looked on the phone, came back later without the link and used it: still their share (14 days)
   var sp1 = lsGet('bo.shp', null); if(sp1 && sp1.e && Date.now() - sp1.t < 14 * 864e5) SHARE_EV = String(sp1.e);
 }
-var GROUP = (function(){ var m = CODE_RE.exec(SRC); return m ? m[1] + (m[3] ? 's' : '') : SRC; })();
-var PER = GROUP !== SRC ? SRC : '';
+var GROUP = (function(){ var m = codeOf(SRC); return m ? m.g + (m.s ? 's' : '') : SRC; })();
+var PER = GROUP !== SRC ? SRC : '', PER_TAG = !(codeOf(SRC) || {}).bulk;
 var PER_EV = {'tool-start':1, 'order-made':1, 'pro-gift':1, 'buy-click':1, 'bought-return':1, 'share-copy':1};
 var FUNNEL_EV = {'tool-start':1, 'order-made':1, 'event-2':1, 'order-used':1, 'copy-order':1, 'print-order':1, 'print-make':1,
                  'savings-shown':1, 'pro-view':1, 'pro-limit':1, 'limit-book':1, 'limit-combine':1, 'buy-click':1, 'bought-return':1,
@@ -487,7 +491,7 @@ function once(n, scope){   // 's' = once per visit (a reload is not a new visit)
 function track(name){
   try{
     if((name === 'tool-start' || name === 'pro-gift') && SHARE_EV){ var se = SHARE_EV; SHARE_EV = ''; lsSet('bo.shp', null); once(se, 'l'); }   // someone the link was passed to really used it
-    if(SRC && FUNNEL_EV[name]){ QUEUE.push(name + '.' + GROUP); if(PER && PER_EV[name]) QUEUE.push(name + '.' + PER); }
+    if(SRC && FUNNEL_EV[name]){ QUEUE.push(name + '.' + GROUP); if(PER && PER_TAG && PER_EV[name]) QUEUE.push(name + '.' + PER); }
     if(SELFTEST){ if(name.indexOf('via-') === 0) QUEUE.push(name); else if(!FUNNEL_EV[name]) QUEUE.push(name + '.' + SRC); drain(); return; }   // self-test: tagged names only
     QUEUE.push(name); drain();
   }catch(e){}
