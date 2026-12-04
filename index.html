@@ -148,6 +148,43 @@ footer a{color:inherit;font-weight:600}
 #toast{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-weight:600;z-index:30;max-width:calc(100vw - 32px)}
 #mbar{display:none}
 #printArea{display:none}
+/* paste your recipes (12-04) */
+.pasteCta{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:12px;padding:12px 14px;border:2px dashed var(--leaf);border-radius:12px;background:#f3efdf}
+.pasteCta p{margin:0;font-size:14px;flex:1 1 220px}
+#pasteDone{background:#e3f2e8;border:2px solid var(--ok)}
+.modal{position:fixed;inset:0;z-index:40;background:rgba(29,26,22,.55);display:flex;align-items:flex-start;justify-content:center;padding:24px 16px;overflow-y:auto}
+.dlg{background:var(--pad);border:2px solid var(--ink);border-radius:12px;max-width:860px;width:100%;padding:16px 18px 20px;box-shadow:6px 6px 0 var(--leaf)}
+.dlg h2{font-size:28px}
+.dlg .top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.dlg textarea{width:100%;min-height:150px;border:2px solid #9b8d6e;border-radius:8px;padding:9px;font:14px/1.4 ui-monospace,Menlo,Consolas,monospace;background:#fff;resize:vertical}
+.dlg .hint{font-size:13px;margin:6px 0 0}
+.dlg.drag{outline:4px dashed var(--band);outline-offset:-8px}
+.pv{margin-top:14px}
+.pvsum{font-weight:700;margin:4px 0 8px}
+.ask{border:2px solid #e3b45d;background:var(--warnBg);border-radius:10px;padding:10px 12px;margin:8px 0;font-size:14px}
+.ask.done{border-color:var(--rule);background:#fffdf7}
+.ask .row{margin-top:6px}
+.ask .btn.on{background:var(--leaf);border-color:var(--leaf);color:#fff}
+.pvev{border-top:2px solid var(--ink);margin-top:14px;padding-top:10px}
+.pvevh{display:grid;grid-template-columns:minmax(0,1fr) 160px minmax(0,1fr);gap:8px;align-items:end}
+.pvp{border:2px solid var(--rule);border-left:6px solid var(--leaf);border-radius:10px;padding:8px 10px;margin-top:10px;background:#fffdf7}
+.pvp.out{opacity:.5}
+.pvph{display:grid;grid-template-columns:minmax(0,1fr) 80px 32px;gap:8px;align-items:end}
+.pvr{display:grid;grid-template-columns:minmax(0,1fr) 70px 32px;gap:6px 8px;align-items:center;margin-top:6px}
+.pvr.out input{text-decoration:line-through;opacity:.6}
+.pvr .chip,.pvph .chip{grid-column:1/-1;margin-top:-2px}
+.chip{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:2px 7px;margin-right:6px}
+.chip.ok{background:#e3f2e8;color:var(--ok)}
+.chip.new{background:#efe6d0;color:#5c4a1f}
+.chip.q{background:var(--warnBg);color:var(--warn)}
+.chip .link{min-height:30px;padding:2px 8px;font-size:13px;margin-left:2px;border-radius:6px;background:rgba(255,255,255,.7)}
+.chip{line-height:30px}
+.pvx{border:0;background:none;font-size:22px;line-height:1;cursor:pointer;width:32px;height:36px;border-radius:6px}
+.pvx:hover{background:#efe1c2}
+.need{outline:3px solid #e3b45d;outline-offset:1px}
+.skiplist{font-size:13px;margin:6px 0 0;padding-left:18px;max-height:180px;overflow:auto}
+.skiplist li{overflow-wrap:anywhere}
+.pvfoot{position:sticky;bottom:-20px;background:var(--pad);border-top:2px solid var(--ink);margin:14px -18px -20px;padding:12px 18px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;border-radius:0 0 12px 12px}
 @media (max-width:900px){
   .grid{grid-template-columns:minmax(0,1fr);padding-top:16px}
   #pad{position:static}
@@ -162,6 +199,11 @@ footer a{color:inherit;font-weight:600}
   .recipe,.pfoot{margin-left:0}
   .rhead,.rrow{grid-template-columns:minmax(0,1fr) 62px 28px;gap:6px}
   .rrow .x,.pdel{width:28px}
+  .modal{padding:8px}
+  .dlg{padding:12px 12px 16px}
+  .pvevh{grid-template-columns:1fr 1fr}
+  .pvevh .tgt{grid-column:1/-1}
+  .pvfoot{margin:14px -12px -16px;padding:10px 12px}
   .tot .num{font-size:24px}
   .ol{grid-template-columns:62px minmax(0,1fr)}
   .ol .cost{grid-column:2;text-align:left}
@@ -197,6 +239,8 @@ footer a{color:inherit;font-weight:600}
   <section aria-label="Your events and recipes">
     <div class="banner" id="storeWarn" hidden><span><b>This browser isn't saving your work</b> (private window or storage blocked). Save a backup before you close the page.</span></div>
     <div class="banner" id="exNote" hidden><span><b>This is an example weekend.</b> Change anything and it becomes yours.</span><button class="btn small" id="btnBlank">Start empty</button></div>
+    <div class="banner" id="pasteDone" hidden><span id="pasteDoneT"></span><button class="btn small" id="btnPasteUndo">Undo</button></div>
+    <div class="pasteCta" id="pasteCta"><button class="btn pink" id="btnPaste">Paste your recipes</button><p>Copy them from your spreadsheet, notes or Word doc and paste here, or drop a CSV file. You check what we read before anything changes.</p></div>
     <div class="tabs" id="tabs" role="tablist" aria-label="Events"></div>
     <div class="sheet" id="sheet"></div>
     <details class="flist" id="flist">
@@ -237,8 +281,14 @@ footer a{color:inherit;font-weight:600}
 </div></section>
 
 <footer><div class="wrap">Bunch Order is a small tool from <a href="https://samsbench.com/">samsbench.com</a>, where the other tools live too. Bunch sizes and prices vary by wholesaler and season: check yours.</div><p class="sb-contact" style="margin:10px 0 0;font-size:14px">Questions or refunds: <a href="mailto:sam@samsbench.com">sam@samsbench.com</a> · <a href="https://samsbench.com/privacy/">Privacy</a> · <a href="https://samsbench.com/terms/">Terms</a> · <a href="https://samsbench.com/refund/">Refunds (30 days)</a></p></footer>
-<div id="mbar"><span><b id="mbarN"></b> · <b id="mbarC"></b></span><button class="btn small" id="btnToPad">See order</button></div>
+<div id="mbar"><span><b id="mbarN"></b><b id="mbarC"></b></span><button class="btn small" id="btnToPad">See order</button></div>
 <div id="toast" role="status" aria-live="polite" hidden></div>
+<div class="modal" id="pasteDlg" hidden><div class="dlg" id="pasteBox" role="dialog" aria-modal="true" aria-labelledby="pasteH">
+  <div class="top"><h2 id="pasteH">Paste your recipes</h2><button class="pvx" id="btnPasteClose" aria-label="Close">×</button></div>
+  <label for="pasteIn" class="hint" style="display:block;margin-bottom:6px">Copy from Excel, Google Sheets, Word, a PDF or your phone notes, then paste. Or <button class="link" id="btnPasteFile" style="min-height:0;padding:0">choose a file</button> (.csv, .txt) or drop one here.</label>
+  <textarea id="pasteIn" spellcheck="false" placeholder="Smith wedding, June 13&#10;Bridal bouquet: 7 garden roses, 5 ranunculus, 3 eucalyptus&#10;12 centerpieces&#10;3 garden roses&#10;2-3 spray roses&#10;sprigs of italian ruscus"></textarea>
+  <div class="pv" id="pastePv"></div>
+</div></div>
 <div id="printArea"></div>
 <datalist id="dlFlowers"></datalist>
 <datalist id="dlSup"></datalist>
@@ -412,6 +462,510 @@ var BO = (function(){
 })();
 if(typeof module !== 'undefined') module.exports = BO;
 /*CORE-END*/
+/*PASTE-START*/
+var BOP = (function(){
+  var PIECE = /\b(bouquets?|boutonni[eè]res?|boutineers?|bouts?|buttonholes?|corsages?|wristlets?|centerpieces?|centrepieces?|cps?|arrangements?|arch(?:es)?|arbou?rs?|garlands?|crowns?|halos?|bud ?vases?|vases?|installations?|altars?|aisle|aisle markers?|pew ?(?:ends?|markers?)|pews|urns?|cake flowers?|cakes?|wreaths?|swags?|posy|posies|hoops?|clouds?|chuppah|mandap|pedestals?|toss bouquets?|hair ?(?:pieces?|combs?|pins?|flowers?)|combs?|flower crowns?|pomanders?|flower balls?|kissing balls?|petal cones?|runners?|table runners?|meadows?|lowballs?|low bowls?|bowls|compotes?|statement pieces?|sweetheart table|head table|welcome sign|signs?|signage|backdrop|moon ?gate|entrance|tables?|bridesmaids?|maid of honou?r|groomsm[ae]n|ushers?|grand(?:mothers?|fathers?)|mothers?|fathers?|flower girls?|ring bearers?|pocket squares?|nosegays?|cascades?|lapels?|pins?)\b/i;
+  var PLURAL_PIECE = /\b(bouquets|boutonni[eè]res|bouts|buttonholes|corsages|wristlets|centerpieces|centrepieces|arrangements|garlands|crowns|bud ?vases|vases|urns|wreaths|swags|posies|hoops|pedestals|pomanders|lowballs|bowls|compotes|tables|runners|nosegays)\b/i;
+  var FLOWER = /\b(roses?|ranunculus|ranunc|ranunculi|peony|peonies|hydrangeas?|lisianthus|lizzies|eucalyptus|euc|ruscus|waxflower|wax flower|tulips?|anemones?|dahlias?|carnations?|carns?|mums?|chrysanthemums?|stock|snapdragons?|snaps|delphinium|larkspur|sweet ?peas?|scabiosa|astilbe|astrantia|callas?|calla lil(?:y|ies)|orchids?|phalaenopsis|phal|cymbidiums?|dendrobiums?|freesias?|gerberas?|gerbs?|gypsophila|gyp|baby'?s ?breath|lil(?:y|ies)|alstroemerias?|alstromerias?|alstro|amaranthus|proteas?|thistles?|eryngium|hypericum|veronica|salal|lemon leaf|ferns?|ivy|smilax|pittosporum|olive|magnolia|greens|greenery|foliage|statice|limonium|asters?|solidago|bupleurum|queen anne'?s lace|ammi|cosmos|zinnias?|sunflowers?|celosia|lavender|rosemary|foxgloves?|hellebores?|muscari|hyacinths?|daffodils?|narcissus|iris|gladiol(?:us|i)|glads?|tuberoses?|jasmine|clematis|bouvardia|blushing bride|pampas|bunny ?tails?|lagurus|wheat|cotton|berzelia|brunia|leucadendron|leucospermum|pincushions?|cushion flowers?|kangaroo paws?|tweedia|nigella|popp(?:y|ies)|feverfew|chamomile|matricaria|monstera|palms?|asparagus|plumosa|nagi|podocarpus|dusty miller|lamb'?s ear|myrtle|boxwood|cedar|pine|grass|bells of ireland|molucella|ornithogalum|craspedia|billy balls?|gomphrena|strawflowers?|helichrysum|yarrow|achillea|lilac|viburnum|snowball|spirea|blossoms?|quince|forsythia|privet|berr(?:y|ies)|stephanotis|campanula|agapanthus|alliums?|heather|hops|sedum|succulents?|echeveria|asclepias|ninebark|smokebush|cotinus|mimosa|acacia|tallow|nandina|caspia|sea holly|cornflowers?|centaurea|marigolds?|gardenias?|camellias?|columbine|sweet william|dianthus|lupin(?:e)?s?|phlox|safari sunset|amaryllis|anthurium|heliconia|ginger|banksia|agonis|phalaris|vendela|juliet|ruscus|leather ?leaf|aspidistra|liatris|millet|solomon'?s seal|snowberry|leucadendrun|monte casino|photinia|photina|blooms?|buds?)\b/i;
+  var EVENT_WORD = /\b(wedding|party|gala|shower|celebration|anniversary|mitzvah|quincea[nñ]era|funeral|memorial|rehearsal dinner|elopement|event)\b/i;
+  var MONTH_RE = /\b(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.?\s+(\d{1,2})(?:st|nd|rd|th)?\b(?:,?\s+(\d{4}))?|\b(\d{1,2})(?:st|nd|rd|th)?\s+(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\b\.?(?:,?\s+(\d{4}))?/i;
+  var MON = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+  var WEEKDAY = /\b(?:mon|tues?|wed(?:nes)?|thu(?:rs?)?|fri|sat(?:ur)?|sun)(?:day)?\b\.?,?/ig;
+  var FRAC = {'¼': 0.25, '½': 0.5, '¾': 0.75, '⅓': 1 / 3, '⅔': 2 / 3, '⅛': 0.125};
+  var BUNCHW = '(?:bunch(?:es)?|bu|bn|bch|bnch|bundles?|box(?:es)?|wraps?|sleeves?|packs?)';
+  var STEMW = '(?:stems?/ea|st/ea|stems?|st|sts|ea|each|pcs?|x|×|blooms?)';
+  var FR = '¼½¾⅓⅔⅛';
+  function unbullet(s){ return String(s).replace(/^[^A-Za-z0-9\u00c0-\u024f\u0400-\u04ff\u4e00-\u9fff¼½¾⅓⅔⅛("'$#]+/, '').trim(); }   // "-", "•", "🌸", "✅", "☐", "▶" ...
+  // not recipe lines: how a piece is finished, sizes, vases, shipping, contact (Sam's Club recipe sheets, r6 florist round)
+  var JUNK = /\b(ribbons?(?!\s+grass)|pinned|pins\b|floral tape|tape|wrapped|hand-?tied|hand-?tie|hand-?wrapped|handtied|handwrapped|handtie|included|not included|we would suggest|suggest|shipper|shipping|length|width|diameter|call us|questions?|item\s*#|sku|clippers?|phone|email|www\.|https?:|\.com\b|handmade|deposit|invoice|budget|guests?\s*:?\s*\d+$|guest count|order\s*#|delivery fee|tax|petals?|bubble bowls?)\b/i;
+  var STRONG_JUNK = /\b(petals?|ribbons?(?!\s+grass)|floral tape|clippers?|item\s*#|pins|pinned|shipper)\b/i;
+  function hasNum(s){ return /[0-9¼½¾⅓⅔⅛]/.test(s); }
+  var NOCOUNT = /^(?:(?:a\s+)?(?:few\s+)?(?:sprigs?|bits?|touch(?:es)?|pops?|accents?|handful|some|a base|base|tufts?|wisps?)\s+(?:of\s+)?|start with a base of\s+)/i;
+
+  function clean(s){ return String(s == null ? '' : s).replace(/ /g, ' ').replace(/[–—−]/g, '-').replace(/[‘’‛]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, ' ').trim(); }
+  function nice(s){   // ALL CAPS -> Title case; quotes off; tidy commas
+    s = clean(s).replace(/"/g, '').replace(/\s+,/g, ',').replace(/\s+with\s+\d+\s+(?:blooms?|buds?|heads?|stems?|flowers?)$/i, '').replace(/[,;:\-.]+$/, '').trim();
+    if(/[A-Z]{3}/.test(s) && s === s.toUpperCase()) s = s.toLowerCase().replace(/(^|[\s(\/-])([a-z])/g, function(_, a, b){ return a + b.toUpperCase(); });
+    return s.slice(0, 80);
+  }
+  function pad2(n){ return (n < 10 ? '0' : '') + n; }
+  function isoOf(y, m, d){ if(!(m >= 1 && m <= 12 && d >= 1 && d <= 31 && y >= 1990 && y <= 2100)) return ''; var t = new Date(Date.UTC(y, m - 1, d)); return t.getUTCMonth() === m - 1 ? y + '-' + pad2(m) + '-' + pad2(d) : ''; }
+  function yearFor(m, d, now){   // no year written: the next time that day comes (up to 30 days back still counts as this year's)
+    var y = now.getFullYear(), t = Date.UTC(y, m - 1, d), n = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+    return t < n - 30 * 864e5 ? y + 1 : y;
+  }
+  /* a date in a line -> {iso, text} or null. 6/14 is US order (month first). */
+  function findDate(s, now){
+    now = now || new Date(); s = String(s || ''); var m;
+    if((m = /\b(\d{4})-(\d{1,2})-(\d{1,2})\b/.exec(s)) && isoOf(+m[1], +m[2], +m[3])) return {iso: isoOf(+m[1], +m[2], +m[3]), text: m[0]};
+    if((m = /(^|[^\d.\/])(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?(?![\d\/])/.exec(s)) && !/^\s*(?:bunch|bu\b|bn\b|bch|bnch|box|wrap|stems?\b|st\b|of\b|sleeve|pack)/i.test(s.slice(m.index + m[0].length))){
+      var mo = +m[2], da = +m[3]; if(mo > 12 && da <= 12){ mo = +m[3]; da = +m[2]; }   // 14/06/2027: day first
+      var y = m[4] ? (+m[4] < 100 ? 2000 + +m[4] : +m[4]) : yearFor(mo, da, now), iso = isoOf(y, mo, da);
+      if(iso) return {iso: iso, text: m[0].slice(m[1].length)};
+    }
+    if((m = /\b(\d{1,2})\.(\d{1,2})\.(\d{4})\b/.exec(s)) && isoOf(+m[3], +m[2], +m[1])) return {iso: isoOf(+m[3], +m[2], +m[1]), text: m[0]};   // 14.06.2027
+    if((m = MONTH_RE.exec(s))){
+      var mon = MON.indexOf((m[1] || m[5]).slice(0, 3).toLowerCase()) + 1, day = +(m[2] || m[4]);
+      var iso2 = isoOf(+(m[3] || m[6]) || yearFor(mon, day, now), mon, day); if(iso2) return {iso: iso2, text: m[0]};
+    }
+    return null;
+  }
+
+  /* a count as written -> {n} | {lo, hi} | {frac} | null. "7", "7.00" -> n; "2-3" -> range; "½", "1/2", "0.5" -> frac (a part of something) */
+  function count(t){
+    t = clean(t).replace(/\s+/g, '');
+    var m;
+    if(/^\d+(?:\.0+)?$/.test(t)) return {n: Math.floor(+t)};
+    if((m = /^(\d+)(?:-|to|or)(\d+)$/i.exec(t)) && +m[1] < +m[2]) return {lo: +m[1], hi: +m[2]};
+    if(FRAC[t] !== undefined) return {frac: FRAC[t]};
+    if((m = /^(\d+)([¼½¾⅓⅔⅛])$/.exec(t))) return {frac: +m[1] + FRAC[m[2]]};
+    if((m = /^(\d+)\/(\d+)$/.exec(t)) && +m[2] > 0) return {frac: +m[1] / +m[2]};
+    if(/^\d*\.\d+$/.test(t)) return {frac: +t};
+    return null;
+  }
+  var CNT = '(\\d+(?:\\.\\d+)?\\s*(?:-|to|or)\\s*\\d+|\\d+[¼½¾⅓⅔⅛]|[¼½¾⅓⅔⅛]|\\d+\\s*/\\s*\\d+|\\d*\\.\\d+|\\d+)';
+  var RE_LEAD = new RegExp('^' + CNT + '\\s*(?:(' + BUNCHW + ')|(' + STEMW + '))?\\.?\\s+(?:(each)\\s+)?(?:of\\s+)?(.+)$', 'i');
+  var RE_TAIL = new RegExp('^(.+?)\\s*(?:[-:=]|\\bx|×)?\\s*\\(?\\s*(?:x|×)?\\s*' + CNT + '\\s*(?:(' + BUNCHW + ')|(' + STEMW + '))?\\.?\\s*\\)?$', 'i');
+  function mk(name, c, bunch, raw, why){
+    var it = {name: nice(name), raw: clean(raw)};
+    if(!c){ it.kind = why || 'missing'; return it; }
+    if(bunch){ it.kind = 'bunch'; it.frac = c.n !== undefined ? c.n : c.frac !== undefined ? c.frac : c.hi; if(c.lo !== undefined){ it.lo = c.lo; it.hi = c.hi; } return it; }
+    if(c.n !== undefined && c.n > 500){ it.kind = 'missing'; it.big = c.n; return it; }   // "item #980121529": never stems for one piece
+    if(c.n !== undefined){ it.kind = 'ok'; it.n = c.n; }
+    else if(c.lo !== undefined){ it.kind = 'range'; it.lo = c.lo; it.hi = c.hi; }
+    else it.kind = 'missing';
+    return it;
+  }
+  /* one recipe line -> [items] (a line can name several flowers: "¼ Bunch Each of Olive, Nagi, and Italian Ruscus") or [] */
+  function items(line){
+    var s = unbullet(clean(line)), m, out = [];
+    if(!s) return out;
+    s = s.replace(/^(?:approx\.?|approximately|about|around|~)\s*/i, '').replace(/\ba dozen\b/ig, '12').replace(/(\d+)\s*(?:dozen|doz\.?|dz)\b\.?/ig, function(_, n){ return String(12 * n); })
+      .replace(/\s+(?:per|for each|in each|a)\s+(?:piece|bouquet|arrangement|centerpiece|centrepiece|vase|table|one|item|design|urn|corsage|bout(?:onniere)?|recipe)s?\.?$|\s+(?:each|apiece|per piece)\.?$/i, '').trim();
+    var guard = [];   // measures ("Rose 50cm", '3.5" foam') are part of a name, not a count
+    var g = s.replace(/\d+(?:\.\d+)?\s?(?:cm|mm|in(?:ch(?:es)?)?\b|"|ft\b|')/ig, function(x){ guard.push(x); return '\u0001' + (guard.length - 1) + '\u0002'; });
+    function back(x){ return x.replace(/\u0001(\d+)\u0002/g, function(_, i){ return guard[+i]; }); }
+    function list(rest){ return back(rest).split(/\s*(?:,|;|\s&\s|\band\b|\s\+\s)\s*/i).map(function(x){ return clean(x).replace(/^(?:&|and\b)\s*/i, ''); }).filter(function(x){ return /[a-z]/i.test(x); }); }
+    var nc = NOCOUNT.exec(g);
+    if(nc){ list(g.slice(nc[0].length)).forEach(function(nm){ out.push(mk(nm, null, false, s, 'sprig')); }); return out; }
+    if((m = RE_LEAD.exec(g))){
+      var c = count(m[1]), bunch = !!m[2], names = m[4] ? list(m[5]) : [back(m[5])];
+      names.forEach(function(nm){ out.push(mk(nm.replace(/^(?:stems?|st)\s+(?:of\s+)?/i, ''), c, bunch, s)); });
+      return out;
+    }
+    if((m = RE_TAIL.exec(g)) && /[a-z]/i.test(m[1])){ out.push(mk(back(m[1]), count(m[2]), !!m[3], s)); return out; }
+    out.push(mk(back(g), null, false, s)); return out;
+  }
+
+  /* a line that names a piece -> {name, qty, flags, mode} ; mode 'total' = the numbers below are for all of them together */
+  function pieceLine(line){
+    var s = unbullet(clean(line).replace(/^#+\s*/, '')).replace(/[:.]\s*$/, '').trim(), m, qty = null, mode = '';
+    if(/\btotals?\b|divide between|for all\b/i.test(s)) mode = 'total';
+    else if(/\(\s*(?:ingredients?\s+)?(?:per|each)\b/i.test(s)) mode = 'per';
+    var notes = [];
+    s = s.replace(/\(([^()]*)\)?/g, function(_, x){ notes.push(x); return ' '; }).replace(/\$\s?\d+(?:\.\d+)?\s*(?:each|ea\.?)?/ig, ' ').replace(/\s+/g, ' ').replace(/[-,]\s*$/, '').trim();
+    if((m = /^(\d+)\s*(?:x|×)?\s+(.+)$/i.exec(s)) || (m = /^(\d+)\s*(?:x|×)\s*(.+)$/i.exec(s))){ qty = +m[1]; s = m[2]; }
+    else if((m = /^(.+?)\s*(?:[-:=×]|\bx|\bqty:?|\bquantity:?)?\s*(?:x|×)?\s*(\d+)\s*(?:pcs?|pieces?|total)?$/i.exec(s)) && /[a-z]/i.test(m[1])){ s = m[1]; qty = +m[2]; }
+    notes.forEach(function(x){ var k = /^\s*(?:x|×|qty:?\s*)?(\d+)\s*(?:pcs?|pieces?)?\s*$/i.exec(x) || /\b(\d+)\s+[a-z]+s\b/i.exec(x); if(qty === null && k) qty = +k[1]; });
+    var name = nice(s.replace(/[,\s]*\btotals?\b[:,]?\s*$/i, '').replace(/^[-:=,;]+|[-:=,;]+$/g, '').replace(/\s+recipes?$/i, ''));
+    if(!name) return null;
+    var flags = [];
+    if(qty === null){ qty = 1; if(PLURAL_PIECE.test(name)) flags.push('noQty'); }
+    return {name: name, qty: Math.min(qty, 9999), flags: flags, mode: mode};
+  }
+  function hasPiece(s){ return PIECE.test(s); }
+  function hasFlower(s, known){
+    if(FLOWER.test(s)) return true;
+    var k = clean(s).toLowerCase();
+    return k.length >= 4 && (known || []).some(function(nm){ nm = clean(nm).toLowerCase(); return nm.length >= 4 && (k.indexOf(nm) >= 0 || nm.indexOf(k) >= 0); });
+  }
+  function leadsWithCount(s){ return new RegExp('^' + CNT + '\\s*(?:' + BUNCHW + '|' + STEMW + '|dozen|doz)?\\.?\\s+\\S', 'i').test(unbullet(s)); }
+  function countedParts(s){ return String(s).split(/\s*[,;]\s*/).filter(leadsWithCount).length; }
+  function totalLine(s){ return /^(grand\s+)?(totals?|sum|subtotal|total stems|total cost|stem total)\b/i.test(clean(s)); }
+  function prose(s){ s = clean(s); var w = s.split(' ').length, list = countedParts(s.replace(/^[^:]*:/, '')) >= 2 || (leadsWithCount(s) && hasFlower(s));   // "Bridesmaid bouquets x4: 3 roses, 2 ..." is a recipe
+    return !list && (w > 10 || (w > 6 && /[!?]$/.test(s))); }
+  function fieldLine(s){   // "Name of Event: Field Wedding", "Date of Event: 9/8/2020", "Client - Smith"
+    var m = /^(date of event|event date|wedding date|delivery date|date|name of event|event name|event|client name|client|couple|wedding)\s*[:\-]?\s+(.+)$/i.exec(clean(s));
+    if(!m) return null;
+    return /date/i.test(m[1]) ? {date: m[2]} : {name: m[2]};
+  }
+
+  /* ---------- text: notes, Word, PDFs, a sheet with no header row ---------- */
+  function joinWrapped(lines){   // PDF/Word wraps: "(3-4"\nDiameter)", "Sprigs of A, B,\nC, & D", "Each of Olive, Nagi, and Italian\nRuscus"
+    var out = [];
+    lines.forEach(function(l){
+      var c = clean(l), p = out.length ? out[out.length - 1] : '';
+      if(c && p){
+        var open = (p.match(/\(/g) || []).length > (p.match(/\)/g) || []).length;
+        var bul = unbullet(c) !== c;
+        var dangling = /(,|&|\band|\bof|\bwith|\bor)$/i.test(p) && !hasNum(c.slice(0, 3)) && !bul;
+        var listTail = /(\beach of\b|^[-*•·]?\s*sprigs?\b|\bbase of\b|\bbunch(?:es)? of\b)/i.test(p) && /,/.test(p) && c.split(' ').length <= 3 && !hasNum(c) && !bul && c !== c.toUpperCase();
+        // "4 White Roses, … 3 White Astible, 4" / "White Monte Casino, 3 White Spray Roses, 3 White" / "Ranunculus, 3 Queen …": one list over several lines
+        var pList = countedParts(p) >= 2 || /:\s*\S.*,/.test(p);
+        var endsCount = new RegExp(',\\s*[0-9' + FR + ']+(?:\\s*-\\s*\\d+)?$').test(p) && pList && !findDate(p) && !/:/.test(c) && !hasPiece(c);
+        var countOnly = new RegExp('^[0-9' + FR + ']+(?:\\s*-\\s*\\d+)?\\s*(?:stems?|st|bunch(?:es)?|bu|bn|clusters?)?\\.?$', 'i').test(p) && !hasNum(c.slice(0, 1)) && !/:$/.test(c);   // "5 stems" / "hydrangea (Hydrangea macrophylla), white" (PDF)
+        var cont = pList && !/[.:!?]$/.test(p) && !bul && !/:/.test(c) && !leadsWithCount(c.split(',')[0]) && !hasPiece(c.split(',')[0]) && !/\s-\s|\bx\s*\d/i.test(c.split(',')[0]) && countedParts(c) >= 1;
+        var frag = (/^([^,.:;]{1,40})[.,;]/.exec(c) || [])[1] || '';   // "3 Italian" + "Ruscus. Hand-tied with ..."
+        var cont2 = pList && !/[.:!?,;]$/.test(p) && !bul && frag && !hasNum(frag) && frag.split(' ').length <= 3 && !hasPiece(frag) && /^[A-Za-z]/.test(c);
+        if(open || dangling || listTail || endsCount || countOnly || cont || cont2){ out[out.length - 1] = p + ' ' + c; return; }
+      }
+      out.push(c);
+    });
+    // sentences: "3 Italian Ruscus. Hand-tied with cream satin ribbon" -> two lines (not "approx. 400", "St. Joseph")
+    var res = [];
+    out.forEach(function(l){
+      var parts = l.split(/\.\s+(?=[A-Z0-9¼½¾])/), acc = '';
+      parts.forEach(function(x, i){
+        acc = acc ? acc + '. ' + x : x;
+        if(i < parts.length - 1 && /\b(?:mr|mrs|ms|dr|st|no|approx|vs|jan|feb|mar|apr|jun|jul|aug|sep|sept|oct|nov|dec)$/i.test(acc)) return;
+        res.push(acc.replace(/\.\s*$/, '')); acc = '';
+      });
+      if(acc) res.push(acc);
+    });
+    return res;
+  }
+  function parseText(lines, opts){
+    opts = opts || {}; var known = opts.known || [], now = opts.now;
+    var events = [], skipped = [], curE = null, curP = null;
+    function ensureEvent(){ if(!curE){ curE = {name: '', date: '', pieces: [], given: false}; events.push(curE); } return curE; }
+    function newPiece(pl, raw){ ensureEvent(); curP = {name: pl.name, qty: pl.qty, recipe: [], flags: pl.flags.slice(), raw: clean(raw), mode: pl.mode || ''}; curE.pieces.push(curP); return curP; }
+    function add(list){ list.forEach(function(it){ if(!curP) newPiece({name: '', qty: 1, flags: ['noPiece']}, ''); curP.recipe.push(it); }); }
+    function setEventField(f){
+      if(f.name && findDate(f.name, now)){ var fd = findDate(f.name, now); f.date = f.name; f.name = clean(f.name.replace(fd.text, ' ').replace(WEEKDAY, ' ')).replace(/^[-:|,@]+|[-:|,@]+$/g, '').trim(); }
+      if(f.name){ if(curE && !curE.name && !curE.pieces.length){ curE.name = nice(f.name); curE.given = true; } else { curE = {name: nice(f.name), date: '', pieces: [], given: true}; events.push(curE); curP = null; } }
+      if(f.date){ var d = findDate(f.date, now); ensureEvent().date = d ? d.iso : curE.date; curE.given = true; }
+    }
+    joinWrapped(lines).forEach(function(line){
+      if(!line || /^[-=_*~.\s|]+$/.test(line)) return;
+      var bare = unbullet(clean(line.replace(/^#+\s*/, '')));
+      bare = clean(bare.replace(/\$\s?\d[\d,]*(?:\.\d+)?(?:\s*(?:each|ea\.?))?/ig, ' ')).replace(/[-:,]\s*$/, function(x){ return /:/.test(x) ? ':' : ''; });   // prices are not stems
+      if(!bare){ skipped.push({line: line, why: 'note'}); return; }
+      if(totalLine(bare)){ skipped.push({line: line, why: 'total'}); return; }
+      var leadF = leadsWithCount(bare) && hasFlower(bare, known);
+      var twoPieces = (bare.match(new RegExp('\\b\\d+\\s+(?:[A-Za-z]+\\s+){0,2}' + PIECE.source, 'ig')) || []).length >= 2 && !/[,;:]/.test(bare);   // two PDF columns read as one line
+      if(STRONG_JUNK.test(bare) || twoPieces || !leadF && (/#\s*\d|\b\d{5,}\b|\d\s*(?:am|pm)\b|\d{3}-\d{3}-?\d{0,4}/i.test(bare) || JUNK.test(bare.replace(/\([^)]*\)?/g, ' ')))){ skipped.push({line: line, why: 'note'}); return; }
+      var f = fieldLine(bare); if(f){ setEventField(f); return; }
+      var d = findDate(bare, now), rest = d ? clean(bare.replace(d.text, ' ').replace(WEEKDAY, ' ')).replace(/^[-:|,@]+|[-:|,@]+$/g, '').trim() : bare;
+      var noNum = !hasNum(bare.replace(/\d+(?:\.\d+)?\s?(?:cm|mm|in\b|"|ft\b)/ig, ''));
+      // a note under a piece header: "(ingredients per bouquet)", "(per table, 24 tables)", "(total ingredients - divide between bud vases)"
+      if(/^\(.*\)$/.test(bare) && curP && !curP.recipe.length){
+        var pn = pieceLine('x ' + bare); if(pn && pn.mode) curP.mode = pn.mode; curP.raw = clean(curP.raw + ' ' + bare);
+        var q = /\b(\d+)\s+[a-z]+s\b/i.exec(bare); if(q && curP.qty === 1){ curP.qty = +q[1]; curP.flags = curP.flags.filter(function(x){ return x !== 'noQty'; }); }
+        return;
+      }
+      // event headings: a date with nothing else countable; "Smith wedding"; "Heather & Adam"
+      if(d && !/\d/.test(rest) && !hasPiece(rest) && !hasFlower(rest, known)){
+        if(!rest && curE && !curE.date && !curE.pieces.length){ curE.date = d.iso; return; }
+        curE = {name: nice(rest), date: d.iso, pieces: [], given: true, raw: line}; events.push(curE); curP = null; return;
+      }
+      var couple = /^[A-Z][a-z'-]+\s*(?:&|and)\s*[A-Z][a-z'-]+$/.test(bare) && !curP;   // "Heather & Adam" above the recipes (heather is also a flower)
+      var yearOnly = EVENT_WORD.test(bare) && /^[^\d]*\b(?:19|20)\d\d\b[^\d]*$/.test(bare) && !hasPiece(bare);   // "Smith wedding 2027"
+      if((noNum || yearOnly) && !hasPiece(bare) && (couple || (!hasFlower(bare, known) && (EVENT_WORD.test(bare) || (/\s(&|and)\s|&$/.test(bare) && /^[A-Z]/.test(bare) && bare.split(' ').length <= 6))))){
+        if(curE && !curE.pieces.length && curE.given && !curE.date && curE.name && /&$/.test(curE.name)){ curE.name = nice(curE.name + ' ' + bare); return; }
+        curE = {name: nice(bare), date: '', pieces: [], given: true, raw: line}; events.push(curE); curP = null; return;
+      }
+      if(prose(bare) && !NOCOUNT.test(bare)){ skipped.push({line: line, why: 'note'}); return; }
+      // "Bridal bouquet: 5 garden roses, 7 ranunculus" (not "1 Garden-Like Rose: Mandarin" and not "Garden rose: 5")
+      var m = /^([^:]{2,80}?)\s*(?::|\s-\s)\s*(.*[0-9¼½¾⅓⅔⅛].*)$/.exec(bare), rhs0 = m ? clean(m[2].replace(/\([^)]*\)/g, ' ')) : '';
+      if(m && !(leadsWithCount(m[1]) && !hasPiece(m[1])) && (hasPiece(m[1]) || /[,;]/.test(m[2])) && !/^(?:x|×|qty|quantity)?\s*\d+(?:\s*-\s*\d+)?\s*(?:stems?|st|x|ea|pcs?|pieces?|total)?\.?$/i.test(rhs0)){
+        var pl = pieceLine(m[1]);
+        if(pl){ newPiece(pl, line); m[2].split(/\s*[,;]\s*(?=[\d¼½¾]|$)|\s*;\s*/).forEach(function(part){ var its = items(part); if(its.length) add(its); else skipped.push({line: part, why: 'unread'}); }); return; }
+      }
+      var parts = bare.split(/\s*[,;]\s*/);
+      if(parts.length > 1 && countedParts(bare) >= 2){ parts.forEach(function(x){ var its = items(x); if(its.length) add(its); else skipped.push({line: x, why: 'unread'}); }); return; }
+      var lead = leadsWithCount(bare), piece = hasPiece(bare.replace(FLOWER, ' ')), flower = hasFlower(bare, known);
+      var core = clean(bare.replace(/\([^)]*\)/g, ' ')).replace(/\s+(?:per|for each|in each|a)\s+\S+$|\s+(?:each|apiece)$/i, '').replace(/[:.\s]+$/, '');
+      var endsPiece = new RegExp('(?:' + PIECE.source + ')\\s*$', 'i').test(core);
+      var bareNoParen = bare.replace(/\([^)]*\)/g, ''), caps = /[A-Z]{3}/.test(bareNoParen) && bareNoParen === bareNoParen.toUpperCase();
+      // piece headings: "12 CENTERPIECES", "Bridal bouquet", "Centerpieces x 12", "CEREMONY:", "Bridesmaids 5"
+      if(/:$/.test(bare) || (piece && (!lead || endsPiece || (!flower && !curP))) || (caps && (!flower || !lead)) || (noNum && !flower && (!curP || curP.recipe.length))){
+        var pl2 = pieceLine(bare), prevCaps = curP && !curP.recipe.length && curP.raw && /[A-Z]{3}/.test(curP.raw) && curP.raw === curP.raw.toUpperCase();
+        if(pl2 && caps && prevCaps && /\b(FOR|OF|WITH|AND|&|ON|AT|THE)\b/.test(curP.raw) && curE.pieces[curE.pieces.length - 1] === curP){
+          var joined = pieceLine(curP.raw + ' ' + bare); if(joined){ curE.pieces.pop(); newPiece(joined, curP.raw + ' ' + line); return; }
+        }
+        if(pl2){
+          if(curP && !curP.recipe.length && curE && curE.pieces[curE.pieces.length - 1] === curP){ curE.pieces.pop(); skipped.push({line: curP.raw, why: 'heading'}); }
+          var hadPiece = curP && curP.recipe.length;
+          newPiece(pl2, line); if(!piece && !caps) curP.flags.push(hadPiece ? 'askPiece' : 'guessPiece'); return;
+        }
+      }
+      var its = items(bare);
+      if(its.length){ add(its); return; }
+      skipped.push({line: line, why: 'unread'});
+    });
+    // pieces that ended with no flowers are headings, shown in skipped (never silently gone)
+    events.forEach(function(e){ e.pieces = e.pieces.filter(function(p){ if(p.recipe.length) return true; if(p.raw) skipped.push({line: p.raw, why: 'heading'}); return false; }); });
+    events = events.filter(function(e){ if(e.pieces.length) return true; if(e.given && e.raw) skipped.push({line: e.raw, why: 'event with no pieces'}); return false; });
+    if(events.length > 1){   // an event heading that came after a few pieces with no event: those pieces stay on their own
+      var named = events.filter(function(e){ return e.given; });
+      if(named.length === 1 && !events[0].given && events[0].pieces.length){ /* keep both; the page asks where the first ones go */ }
+    }
+    events.forEach(function(e){ e.pieces.forEach(function(p){ if(p.mode === 'total' && p.qty > 1){ p.name = p.name + ' (all ' + p.qty + ')'; p.qty = 1; } delete p.mode; }); });
+    return {events: events, skipped: skipped, numMode: 'one', layout: 'text'};
+  }
+
+  /* ---------- tables ---------- */
+  function splitCSV(text, sep){
+    var rows = [], row = [], cell = '', q = false, i, c;
+    for(i = 0; i < text.length; i++){
+      c = text[i];
+      if(q){ if(c === '"'){ if(text[i + 1] === '"'){ cell += '"'; i++; } else q = false; } else cell += c; continue; }
+      if(c === '"' && cell.trim() === ''){ q = true; cell = ''; continue; }
+      if(c === sep){ row.push(cell); cell = ''; continue; }
+      if(c === '\r') continue;
+      if(c === '\n'){ row.push(cell); rows.push(row); row = []; cell = ''; continue; }
+      cell += c;
+    }
+    if(cell !== '' || row.length){ row.push(cell); rows.push(row); }
+    return rows.map(function(r){ return r.map(clean); });
+  }
+  var ROLES = [   // first match wins; headers are lower-cased with punctuation turned into spaces
+    ['size', /^(stems? ?(per|\/) ?(bunch|bu|box)|stem\/bu|stems? bu|bunch size|# of units per bunch|units per bunch|stems in (a )?bunch|pack size|stems per pack)$/],
+    ['itype', /^(item type|type of item|category type)$/],
+    ['qty', /^(pcs|# pcs|# of pcs|pieces needed|# needed|number needed|no of pieces|no of pcs|total pieces|amount|units|# of items|how many pieces)$/],
+    ['supplier', /^(supplier|vendor|wholesaler|source|farm|grower|preferred vendor)$/],
+    ['ignore', /(cost|price|\$|subtotal|markup|retail|tax|notes?|colou?rs?|container|vessel|hard ?goods|photo|image|link|sku|uom|labou?r|inventory|to purchase|qty ordered|bunch qty|bunches|est |contingent|buffer|%|wholesale|revision|sale|amount|unit$|units$|^unit |^#$|^no$)/],
+    ['total', /^(total|total stems|stems total|total qty|total quantity|total needed|total count|qty needed|quantity needed|stems needed|event qty|extended qty|total stem count)$/],
+    ['per', /^(stems?|stem count|# ?stems|# of stems|stems per (piece|item|design|arrangement|recipe|unit|bouquet)|stems\/(piece|item|unit)|per (piece|recipe|item|design|unit)|qty per (piece|item|recipe|unit)?|quantity per (piece|item|recipe)?|qty for each|stems each|for each|stems in one|recipe qty|each|per)$/],
+    ['event', /^(event|event name|name of event|wedding|client|client name|couple|project|project name|job|proposal)$/],
+    ['date', /^(date|event date|date of event|wedding date|delivery date|day)$/],
+    ['piece', /^(piece|piece name|pieces|design|design name|arrangement|arrangement name|invoice item|recipe|recipe name|line item|description|product|product name|item description|what)$/],
+    ['qty', /^(qty|quantity|count|how many|# of pieces|piece qty|piece count|qty of pieces|item qty|number|num|x|recipe qty top)$/],
+    ['flower', /^(flowers?|flower name|variety|varieties|stem name|floral stem|ingredients?|materials?|blooms?|botanicals?|component|component name|components|item|item name|items|florals?|flower type|product|stem)$/],
+    ['name', /^(name)$/]
+  ];
+  function role(h){ h = clean(h).toLowerCase().replace(/[^a-z0-9#\/$% ]+/g, ' ').replace(/\s+/g, ' ').trim(); if(!h) return 'blank'; for(var i = 0; i < ROLES.length; i++) if(ROLES[i][1].test(h)) return ROLES[i][0]; return ''; }
+  function isNumCell(v){ v = clean(v); return v !== '' && count(v) !== null; }
+  function emptyish(v){ return /^[\s$.,\-0]*$/.test(clean(v)); }
+  function parseTable(rows, opts){
+    opts = opts || {};
+    rows = rows.filter(function(r){ return r.some(function(c){ return clean(c) !== ''; }); });
+    if(rows.length < 2) return null;
+    var hi = -1, roles = null;
+    for(var i = 0; i < Math.min(12, rows.length - 1); i++){
+      var rs = rows[i].map(role), named = rs.filter(function(x){ return x && x !== 'blank' && x !== 'ignore' && x !== 'name'; }).length;
+      if(named >= 2 && !rows[i].some(isNumCell)){ hi = i; roles = rs; break; }
+    }
+    var skipped = [], ev = {name: '', date: ''};
+    function pre(upto){ rows.slice(0, upto).forEach(function(r){ if(/^(qty|quantity)$/i.test(clean(r[0] || ''))) return;   // the piece counts row, read by matrix()
+      var line = r.filter(function(c){ return c; }).join(' '), f = fieldLine(line) || fieldLine(r.filter(function(c){ return c; }).slice(0, 2).join(' '));
+      if(f && f.name && !ev.name) ev.name = nice(f.name.replace(/\s{2,}.*$/, '')); else if(f && f.date && !ev.date){ var d = findDate(f.date, opts.now); if(d) ev.date = d.iso; } else if(line) skipped.push({line: line, why: 'above'}); }); }
+    if(hi >= 0){
+      var col = {}; roles.forEach(function(r, j){ if(r && r !== 'blank' && r !== 'ignore' && col[r] === undefined) col[r] = j; });
+      if(col.flower === undefined && col.name !== undefined && (col.per !== undefined || col.total !== undefined)) col.flower = col.name;
+      else if(col.piece === undefined && col.name !== undefined) col.piece = col.name;
+      if(col.flower !== undefined && (col.per !== undefined || col.total !== undefined || col.qty !== undefined)){
+        pre(hi);
+        // side-by-side blocks (Curious Lola's worksheet has two): the first header role starts each block again
+        var first = roles.findIndex(function(r){ return r && r !== 'blank'; }), starts = [];
+        roles.forEach(function(r, j){ if(r === roles[first]) starts.push(j); });
+        if(starts.length < 2) return longTable(rows.slice(hi + 1), col, rows[hi], skipped, ev, opts);
+        var out = {events: [], skipped: skipped, numMode: 'one', layout: 'long'}, byKey = {};
+        starts.forEach(function(a, k){
+          var b = k + 1 < starts.length ? starts[k + 1] : Infinity, sub = rows.map(function(r){ return r.slice(a, b); }), c2 = {};
+          sub[hi].map(role).forEach(function(r, j){ if(r && r !== 'blank' && r !== 'ignore' && c2[r] === undefined) c2[r] = j; });
+          if(c2.flower === undefined) return;
+          var res = longTable(sub.slice(hi + 1), c2, sub[hi], out.skipped, ev, opts);
+          if(res.numMode === 'ask') out.numMode = 'ask';
+          res.events.forEach(function(e){ var key = e.name.toLowerCase() + '|' + e.date; if(byKey[key]) byKey[key].pieces = byKey[key].pieces.concat(e.pieces); else { byKey[key] = e; out.events.push(e); } });
+        });
+        return out;
+      }
+    }
+    // matrix: find the header as the first row with 2+ text cells over columns that are numbers below it
+    for(var h = 0; h < Math.min(12, rows.length - 1); h++){
+      var res = matrix(rows, h, opts); if(res){ pre(h); res.skipped = skipped.concat(res.skipped); if(ev.name || ev.date) res.events.forEach(function(e){ if(!e.name){ e.name = ev.name; e.date = e.date || ev.date; e.given = true; } }); return res; }
+    }
+    return null;
+  }
+  function eventFor(map, list, name, date){
+    var k = (name || '').toLowerCase() + '|' + (date || '');
+    if(!map[k]){ map[k] = {name: name || '', date: date || '', pieces: [], given: !!(name || date)}; list.push(map[k]); }
+    return map[k];
+  }
+  function longTable(body, col, head, skipped, ev0, opts){
+    var evMap = {}, events = [], last = {event: ev0.name, date: ev0.date, piece: '', qty: ''}, curP = null, curKey = null, anyQty = false, pendingPiece = '';
+    var used = {}; Object.keys(col).forEach(function(k){ used[col[k]] = 1; });
+    var spare = head.map(function(h, j){ return j; }).filter(function(j){ return !used[j] && clean(head[j]) && role(head[j]) === '' && body.some(function(r){ var v = clean(r[j] || ''); return v && !emptyish(v) && count(v.replace(/^\$\s*/, '')) !== null; }) && !/cost|price|\$|subtotal|markup|retail|tax|wholesale|bunch qty|bunches|inventory|to purchase|ordered|contingent|buffer|%/i.test(head[j]); });
+    if(spare.length) skipped.push({line: 'Number columns not read: ' + spare.map(function(j){ return clean(head[j]); }).join(', '), why: 'columnsNum'});
+    var noPieceCol = col.piece === undefined, qtyIsPer = col.per === undefined && col.total === undefined && col.qty !== undefined;
+    var perHead = col.per !== undefined ? clean(head[col.per]).toLowerCase() : '', perExplicit = /per|each|in one|recipe|\//.test(perHead);
+    body.forEach(function(r){
+      var get = function(k){ return col[k] === undefined ? '' : clean(r[col[k]]); };
+      var line = r.filter(function(c){ return c; }).join(' | ');
+      if(r.map(role).join() === head.map(role).join() && r.some(function(c){ return c; })) return;   // the header again
+      var fl = get('flower'); if(!/[a-z\u00c0-\u024f]/i.test(fl)) fl = '';   // "-", "—" is not a flower
+      var pn = get('piece'), q = qtyIsPer ? '' : get('qty'), per = qtyIsPer ? get('qty') : get('per'), tot = get('total');
+      if(col.event !== undefined && get('event')) last.event = nice(get('event'));
+      if(col.date !== undefined && get('date')){ var dd = findDate(get('date'), opts.now); last.date = dd ? dd.iso : last.date; }
+      if(!fl && !pn){ if(r.every(emptyish)) return; if(totalLine(line)){ skipped.push({line: line, why: 'total'}); return; }
+        if(r.filter(function(c){ return /[a-z]/i.test(c); }).length || !emptyish(per) || !emptyish(tot)) skipped.push({line: line, why: 'unread'}); return; }
+      if(totalLine(fl) || totalLine(pn)){ skipped.push({line: line, why: 'total'}); return; }
+      if(/^(hg|hard ?goods?|supplies|supply|rental|labou?r|delivery)\b/i.test(fl) || (col.itype !== undefined && /hard|supply|rental|labou?r|fee|container|other/i.test(get('itype')))){ skipped.push({line: line, why: 'hardgoods'}); return; }
+      if(pn){ if(pn !== last.piece || q !== last.qty){ curKey = null; if(pendingPiece) skipped.push({line: pendingPiece, why: 'heading'}); pendingPiece = line; } last.piece = pn; last.qty = q; }
+      if(!fl){ return; }
+      pendingPiece = '';   // the piece's own row (Curious Lola puts the first flower on the same row; others don't)
+      var e = eventFor(evMap, events, last.event, last.date);
+      var key = last.event + '|' + last.date + '|' + (noPieceCol ? '' : last.piece + '|' + last.qty);
+      if(curKey !== key || !curP){
+        var pl;
+        if(noPieceCol) pl = {name: 'All stems' + (last.event ? '' : ' (from your list)'), qty: 1, flags: ['listOnly']};
+        else { pl = pieceLine(last.piece) || {name: '', qty: 1, flags: ['noPiece']}; if(!last.piece) pl.flags = ['noPiece'];
+          var qc = last.qty ? count(last.qty) : null; if(qc && qc.n !== undefined){ pl.qty = qc.n; pl.flags = pl.flags.filter(function(f){ return f !== 'noQty'; }); } }
+        curP = {name: pl.name, qty: pl.qty, recipe: [], flags: pl.flags, raw: last.piece}; e.pieces.push(curP); curKey = key;
+        if(pl.qty > 1) anyQty = true;
+      }
+      var it;
+      if(per){ var c = count(per.replace(/\s*(?:stems?|st|items?|ea|each|pcs?)\.?$/i, '')); it = mk(fl, c, /bunch|bu\b/i.test(per), line); }
+      else if(tot){ var ct = count(tot.replace(/\s*(?:stems?|st|items?|ea|each|pcs?)\.?$/i, '')); it = mk(fl, ct, false, line); if(noPieceCol && it.big){ it.kind = 'ok'; it.n = it.big; delete it.big; } if(it.kind === 'ok' || it.kind === 'range') it.total = true; }
+      else it = mk(fl, null, false, line);
+      it.raw = line;
+      if(per && tot && it.kind === 'ok'){ var t = count(tot); if(t && t.n !== undefined && t.n !== it.n * curP.qty) it.mismatch = t.n; }
+      if(col.size !== undefined){ var sz = count(get('size')); if(sz && sz.n > 1) it.size = sz.n; }
+      if(col.supplier !== undefined && get('supplier')) it.supplier = get('supplier').slice(0, 40);
+      curP.recipe.push(it);
+    });
+    // a totals-only column: stems for all of the piece. Exact division keeps the piece count; otherwise the piece becomes "(all N)" x 1
+    events.forEach(function(e){ e.pieces.forEach(function(p){
+      var tots = p.recipe.filter(function(it){ return it.total; }); if(!tots.length || p.qty <= 1) { tots.forEach(function(it){ delete it.total; }); return; }
+      if(tots.every(function(it){ return it.kind === 'ok' && it.n % p.qty === 0; })) tots.forEach(function(it){ it.n = it.n / p.qty; delete it.total; });
+      else { p.name = p.name + ' (all ' + p.qty + ')'; p.qty = 1; tots.forEach(function(it){ delete it.total; }); }
+    }); });
+    var numMode = (col.per !== undefined || qtyIsPer) && col.total === undefined && !perExplicit && anyQty ? 'ask' : 'one';
+    if(pendingPiece) skipped.push({line: pendingPiece, why: 'heading'});
+    return {events: events.filter(function(e){ return e.pieces.length; }), skipped: skipped, numMode: numMode, layout: noPieceCol ? 'list' : 'long'};
+  }
+  function matrix(rows, h, opts){
+    var head = rows[h], body = rows.slice(h + 1), W = Math.max.apply(null, rows.map(function(r){ return r.length; }));
+    if(head.filter(function(c){ return /[a-z]/i.test(c); }).length < 2) return null;
+    var roles = head.map(function(c){ return role(String(c).replace(/\$\s?\d+(?:\.\d+)?\s*(?:each|ea\.?)?/ig, ' ')); });   // "10 buds- $22 each" is a recipe, not a price column
+    var numericCols = [], textCol = -1;
+    for(var j = 0; j < W; j++){
+      var cells = body.map(function(r){ return clean(r[j] || ''); }).filter(function(c){ return c !== ''; });
+      if(!cells.length) continue;
+      var nums = cells.filter(isNumCell).length;
+      if(nums >= cells.length * 0.8 && /[a-z]/i.test(head[j] || '') && ['ignore', 'size', 'total', 'qty'].indexOf(roles[j]) < 0) numericCols.push(j);
+      else if(textCol < 0 && nums < cells.length * 0.5) textCol = j;
+    }
+    if(textCol < 0 || !numericCols.length || numericCols.indexOf(textCol) >= 0) return null;
+    var colNames = numericCols.map(function(j){ return clean(head[j]); }), rowNames = body.map(function(r){ return clean(r[textCol] || ''); }).filter(function(x){ return x; });
+    var score = function(arr, re, known){ return arr.filter(function(x){ return re === 'f' ? hasFlower(x, known) : hasPiece(x); }).length; };
+    var flowersAcross = score(colNames, 'f', opts.known) + score(rowNames, 'p'), flowersDown = score(rowNames, 'f', opts.known) + score(colNames, 'p');
+    if(roles[textCol] === 'flower') flowersDown += 99; if(roles[textCol] === 'piece') flowersAcross += 99;
+    var qtyCol = roles.indexOf('qty'), skipped = [], events = [{name: '', date: '', pieces: [], given: false}];
+    var unread = []; head.forEach(function(c, k){ if(clean(c) && k !== textCol && numericCols.indexOf(k) < 0 && k !== qtyCol) unread.push(clean(c)); });
+    if(unread.length){ var numU = head.some(function(c, k){ return clean(c) && k !== textCol && numericCols.indexOf(k) < 0 && k !== qtyCol && body.some(function(r){ return isNumCell(r[k] || '') && !emptyish(r[k] || ''); }) && !/cost|price|\$|subtotal|wholesale|tax|markup/i.test(c); });
+      skipped.push({line: (numU ? 'Number columns not read: ' : 'Columns not read: ') + unread.join(', '), why: numU ? 'columnsNum' : 'columns'}); }
+    if(flowersAcross >= flowersDown){   // pieces down the side, flowers across the top
+      body.forEach(function(r){
+        var nm = clean(r[textCol] || ''), line = r.filter(function(c){ return c; }).join(' | ');
+        if(!nm && numericCols.every(function(k){ return emptyish(r[k] || ''); })){ if(line && !r.every(emptyish)) skipped.push({line: line, why: 'unread'}); return; }
+        if(totalLine(nm)){ skipped.push({line: line, why: 'total'}); return; }
+        var pl = pieceLine(nm) || {name: '', qty: 1, flags: ['noPiece']};
+        if(qtyCol >= 0){ var qc = count(r[qtyCol] || ''); if(qc && qc.n !== undefined){ pl.qty = qc.n; pl.flags = pl.flags.filter(function(f){ return f !== 'noQty'; }); } }
+        var p = {name: pl.name, qty: pl.qty, recipe: [], flags: pl.flags, raw: line};
+        numericCols.forEach(function(k){ var v = clean(r[k] || ''); if(emptyish(v)) return; var it = mk(head[k], count(v), false, nm + ' · ' + clean(head[k]) + ': ' + v); p.recipe.push(it); });
+        if(p.recipe.length) events[0].pieces.push(p); else skipped.push({line: line, why: 'no stems'});
+      });
+      return {events: events.filter(function(e){ return e.pieces.length; }), skipped: skipped, numMode: 'one', layout: 'matrix'};
+    }
+    // flowers down the side, pieces across the top (EveryStem); a row named QTY gives the piece counts
+    var pieces = numericCols.map(function(k){ var pl = pieceLine(head[k]) || {name: clean(head[k]), qty: 1, flags: []}; return {name: pl.name, qty: pl.qty, recipe: [], flags: pl.flags, raw: clean(head[k]), k: k}; });
+    rows.forEach(function(r, ri){ var nm = clean(r[textCol] || '').toLowerCase(); if(/^(qty|quantity|how many|# of pieces|count)$/.test(nm)) pieces.forEach(function(p){ var qc = count(r[p.k] || ''); if(qc && qc.n !== undefined){ p.qty = qc.n; p.flags = p.flags.filter(function(f){ return f !== 'noQty'; }); } }); });
+    body.forEach(function(r){
+      var nm = clean(r[textCol] || ''), line = r.filter(function(c){ return c; }).join(' | ');
+      if(/^(qty|quantity|how many|# of pieces|count)$/i.test(nm)) return;
+      if(!nm){ if(!r.every(emptyish)) skipped.push({line: line, why: 'unread'}); return; }
+      if(totalLine(nm)){ skipped.push({line: line, why: 'total'}); return; }
+      if(/^(hg|hard ?goods?)\b/i.test(nm)){ skipped.push({line: line, why: 'hardgoods'}); return; }
+      var any = false;
+      pieces.forEach(function(p){ var v = clean(r[p.k] || ''); if(emptyish(v)) return; any = true; p.recipe.push(mk(nm, count(v), false, nm + ' · ' + p.name + ': ' + v)); });
+      if(!any) skipped.push({line: line, why: 'no stems'});
+    });
+    events[0].pieces = pieces.filter(function(p){ delete p.k; return p.recipe.length; });
+    return {events: events.filter(function(e){ return e.pieces.length; }), skipped: skipped, numMode: 'one', layout: 'matrix-down'};
+  }
+
+  /* entry: text (+ the file name if it came from a file) -> plan */
+  function parse(text, opts){
+    opts = opts || {};
+    text = String(text || '').replace(/^﻿/, '').replace(/\r\n?/g, '\n');
+    var lines = text.split('\n'), filled = lines.filter(function(l){ return l.trim(); }), plan = null;
+    if(!filled.length) return {events: [], skipped: [], numMode: 'one', layout: 'empty'};
+    var tabbed = filled.filter(function(l){ return l.indexOf('\t') >= 0; }).length;
+    if(tabbed >= Math.max(1, filled.length * 0.3)){
+      var rows = splitCSV(text, '\t');
+      plan = parseTable(rows, opts) || parseText(rows.map(function(r){ return r.filter(function(c){ return c; }).join(' '); }), opts);
+    } else {
+      var isCsv = /\.csv$/i.test(opts.file || ''), sep = filled[0].split(';').length > filled[0].split(',').length && filled[0].split(';').length >= 3 ? ';' : ',';
+      var widths = filled.slice(0, 6).map(function(l){ return splitCSV(l, sep)[0].length; });
+      if(isCsv || (filled.length >= 3 && widths[0] >= 3 && widths.filter(function(w){ return w === widths[0]; }).length >= Math.min(3, widths.length))){
+        var crow = splitCSV(text, sep); plan = parseTable(crow, opts);
+        if(!plan && isCsv) plan = parseText(crow.map(function(r){ return r.filter(function(c){ return c; }).join(' '); }), opts);
+      }
+      if(!plan) plan = parseText(lines, opts);
+    }
+    plan.counts = tally(plan);
+    return plan;
+  }
+  function tally(plan){
+    var c = {pieces: 0, lines: 0, range: 0, sprig: 0, bunch: 0, missing: 0, noPiece: 0, noQty: 0};
+    plan.events.forEach(function(e){ e.pieces.forEach(function(p){ if(p.out) return; c.pieces++; p.flags.forEach(function(f){ if(c[f] !== undefined) c[f]++; });
+      p.recipe.forEach(function(it){ if(it.out) return; c.lines++; if(c[it.kind] !== undefined && !(it.set !== undefined && it.set !== '' && it.set !== null)) c[it.kind]++; if(it.kind === 'bunch' && it.lo !== undefined && !(it.set !== undefined && it.set !== '')) c.range++; }); }); });
+    return c;
+  }
+  /* the stems one recipe line comes to under the florist's choices -> a whole number, or null while it still needs her.
+     ch = {range: 'hi'|'mid'|'lo', sprig: <stems>|'out', bunch: 'size'}; sizeOf(name) -> stems per bunch for that flower */
+  function stemsOf(it, ch, sizeOf){
+    if(it.out) return null;
+    if(it.set !== undefined && it.set !== '' && it.set !== null) return Math.max(0, Math.floor(+it.set) || 0);
+    if(it.kind === 'ok') return it.n;
+    if(it.kind === 'range' && ch.range) return ch.range === 'lo' ? it.lo : ch.range === 'mid' ? Math.ceil((it.lo + it.hi) / 2) : it.hi;
+    if(it.kind === 'sprig' && ch.sprig !== undefined && ch.sprig !== '' && ch.sprig !== 'out') return Math.max(0, Math.floor(+ch.sprig) || 0);
+    if(it.kind === 'bunch' && ch.bunch === 'size'){
+      var fr = it.frac; if(it.lo !== undefined){ if(!ch.range) return null; fr = ch.range === 'lo' ? it.lo : ch.range === 'mid' ? (it.lo + it.hi) / 2 : it.hi; }
+      var s = sizeOf ? sizeOf(it.name) : 10; return s > 0 ? Math.ceil(fr * s - 1e-9) : null; }
+    return null;
+  }
+  function needsLook(s){ return s.why === 'columnsNum' || (['total', 'columns', 'hardgoods', 'above'].indexOf(s.why) < 0 && hasNum(s.line)); }
+  /* what still needs a click before adding: [{what, ...}] */
+  function open(plan, ch){
+    var out = [];
+    if(plan.numMode === 'ask' && !ch.numMode) out.push({what: 'numMode'});
+    var c = tally(plan);   // live: lines she left out don't ask
+    if(c.range && !ch.range) out.push({what: 'range', n: c.range});
+    if(c.sprig && (ch.sprig === undefined || ch.sprig === '')) out.push({what: 'sprig', n: c.sprig});
+    if(c.bunch && !ch.bunch) out.push({what: 'bunch', n: c.bunch});
+    plan.events.forEach(function(e, ei){ e.pieces.forEach(function(p, pi){
+      if(p.out) return;
+      if(p.flags.indexOf('noPiece') >= 0 && !String(p.name).trim()) out.push({what: 'noPiece', e: ei, p: pi});
+      if(p.flags.indexOf('noQty') >= 0 && !p.qtyOk) out.push({what: 'noQty', e: ei, p: pi});
+      if(p.flags.indexOf('askPiece') >= 0) out.push({what: 'askPiece', e: ei, p: pi});
+      p.recipe.forEach(function(it, ii){ var typed = !(it.set === undefined || it.set === '' || it.set === null); if(it.out || typed) return;
+        if(it.kind === 'missing') out.push({what: 'missing', e: ei, p: pi, i: ii});
+        if(it.mismatch !== undefined && !it.mismatchOk) out.push({what: 'mismatch', e: ei, p: pi, i: ii});
+        if(!String(it.name || '').trim()) out.push({what: 'noName', e: ei, p: pi, i: ii}); });
+    }); });
+    if(plan.skipped.some(needsLook) && !ch.skippedOk) out.push({what: 'skipped'});
+    var odd = oddNames(plan, ch.known || []).filter(function(k){ return !(ch.flowerOk || {})[k]; });
+    if(odd.length) out.push({what: 'odd', names: odd});
+    return out;
+  }
+  /* names that don't look like a flower we know or one in her list ("Guests", "Base", "Hand-wrapped in ribbon"): asked once, as a list */
+  function oddNames(plan, known){
+    var seen = {}, out = [];
+    plan.events.forEach(function(e){ e.pieces.forEach(function(p){ if(p.out) return; p.recipe.forEach(function(it){
+      if(it.out) return; var k = clean(it.name).toLowerCase(); if(!k || seen[k]) return; seen[k] = 1;
+      if(!hasFlower(it.name, known) || it.name.split(' ').length > 6) out.push(it.name);
+    }); }); });
+    return out;
+  }
+
+  return {parse: parse, parseText: parseText, parseTable: parseTable, items: items, pieceLine: pieceLine, findDate: findDate, count: count,
+          splitCSV: splitCSV, stemsOf: stemsOf, open: open, tally: tally, needsLook: needsLook, oddNames: oddNames, looksFlower: hasFlower};
+})();
+if(typeof module !== 'undefined') module.exports = BOP;
+/*PASTE-END*/
 (function(){
 'use strict';
 var $ = function(id){ return document.getElementById(id); };
@@ -481,7 +1035,7 @@ var PER = GROUP !== SRC ? SRC : '', PER_TAG = !(codeOf(SRC) || {}).bulk;
 var PER_EV = {'tool-start':1, 'order-made':1, 'pro-gift':1, 'buy-click':1, 'bought-return':1, 'share-copy':1};
 var FUNNEL_EV = {'tool-start':1, 'order-made':1, 'event-2':1, 'order-used':1, 'copy-order':1, 'print-order':1, 'print-make':1,
                  'savings-shown':1, 'pro-view':1, 'pro-limit':1, 'limit-book':1, 'limit-combine':1, 'buy-click':1, 'bought-return':1,
-                 'pro-unlocked':1, 'pro-notfound':1, 'pro-gift':1, 'combine-used':1, 'book-save':1, 'new-week':1, 'share-copy':1};
+                 'pro-unlocked':1, 'pro-notfound':1, 'pro-gift':1, 'combine-used':1, 'book-save':1, 'new-week':1, 'share-copy':1, 'paste-used':1};
 var ONCE = {}, QUEUE = [], SENDING = false, GC_READY = 0, MARK = {};
 function store(scope){ try{ return scope === 'l' ? localStorage : sessionStorage; }catch(e){ return null; } }
 function once(n, scope){   // 's' = once per visit (a reload is not a new visit), 'l' = once per browser; marked seen only when the hit leaves
@@ -582,6 +1136,7 @@ var ownEdit = false;   // ...and it was a quantity, stems, a flower or a piece (
 var built = !S.example;   // the visitor added a piece, a flower, an event or a recipe (or came back with their own data): only then is an order "theirs"
 function save(){ if(S.example) return; $('storeWarn').hidden = lsSet(KEY, S); }
 function changed(real){
+  if(pasteUndo && !pasteAdding){ pasteUndo = null; $('pasteDone').hidden = true; }
   if(S.example){ S.example = false; $('exNote').hidden = true; }
   if(!touched){ touched = true; trackOnce('tool-start'); }
   if(real) ownEdit = true;
@@ -750,7 +1305,7 @@ function renderPad(){
   h += '<div class="actions">' + (blocks.length > 1 ? blocks.map(function(b){ return '<button class="btn dark" data-copysup="' + esc(b.key) + '">Copy ' + esc(b.key === '~none' ? 'unassigned' : b.sup) + ' order</button>'; }).join('') : '<button class="btn dark" id="btnCopy"' + dis + '>Copy for wholesaler</button>') +
     '<button class="btn" id="btnPrint"' + dis + '>Print order</button><button class="btn" id="btnMake"' + dis + '>Print make sheets</button></div>';
   keepFocus(function(){ $('padIn').innerHTML = h; });
-  $('mbarN').textContent = unitsText(o.units); $('mbarC').textContent = o.cost ? money(o.cost) : '';
+  $('mbarN').textContent = unitsText(o.units); $('mbarC').textContent = o.cost ? ' · ' + money(o.cost) + (o.unpriced ? ' + ' + o.unpriced + ' unpriced' : '') : '';
   if(built && ownEdit && o.lines.length) trackOnce('order-made');
 }
 function lineHTML(l, evs, multi){
@@ -864,7 +1419,7 @@ function orderText(only){   // only = a supplier key: that supplier's order alon
       var ls = blk.lines.filter(function(l){ return l.group === g; }); if(!ls.length) return;
       t += '\n' + g.toUpperCase() + '\n';
       ls.forEach(function(l){ t += l.noSize ? '?? ' + l.name + ': ' + l.toBuy + ' stems needed, ' + l.unit + ' size not set\n'
-        : l.units + ' ' + unitWord(l.unit, l.units) + '  ' + l.name + (l.unit === 'stem' ? '' : ' (' + l.size + ' stems/' + l.unit + ')') + '\n'; });
+        : l.units + ' ' + unitWord(l.unit, l.units) + '  ' + l.name + (l.unit === 'stem' ? '' : ' (' + l.size + ' stems/' + l.unit + (flower(l.f) && !flower(l.f).ok ? '?' : '') + ')') + '\n'; });
     });
   });
   t += '\nTotal: ' + unitsText(units) + '\nThank you!\n';
@@ -1059,7 +1614,8 @@ document.addEventListener('click', function(e){
     var blk = key ? supplierBlocks(lastOrder.lines).filter(function(bl){ return bl.key === key; })[0] : null;
     var miss = (blk ? blk.lines : lastOrder.lines).filter(function(l){ return l.noSize; }).length;
     var to = blk && key !== '~none' ? blk.sup : 'your wholesaler';
-    copy(orderText(key), miss ? 'Copied, but ' + miss + ' flower' + (miss > 1 ? 's have' : ' has') + ' no bunch size yet: marked ?? in the text.' : 'Order copied. Paste it into a text or email to ' + to + '.'); return;
+    var gs = (blk ? blk.lines : lastOrder.lines).filter(function(l){ var f = flower(l.f); return f && !f.ok && l.unit !== 'stem' && !l.noSize && l.units > 0; }).length;
+    copy(orderText(key), miss ? 'Copied, but ' + miss + ' flower' + (miss > 1 ? 's have' : ' has') + ' no bunch size yet: marked ?? in the text.' : gs ? 'Copied. ' + gs + ' bunch size' + (gs > 1 ? 's are' : ' is') + ' our guess, marked with ? in the text. Check them under Your flowers.' : 'Order copied. Paste it into a text or email to ' + to + '.'); return;
   }
   if(t.id === 'btnPrint'){ if(!lastOrder || !lastOrder.lines.length) return; track('print-order'); doPrint('order'); return; }
   if(t.id === 'btnMake'){ if(!lastOrder || !lastOrder.lines.length) return; track('print-make'); doPrint('make'); return; }
@@ -1118,6 +1674,312 @@ document.addEventListener('pointerdown', function(e){ PTR = true; EAT = false; i
 window.addEventListener('click', function(e){ if(EAT){ EAT = false; e.stopPropagation(); e.preventDefault(); } }, true);
 function takePro(){ PRO = lsGet(PROKEY, null); renderPad(); renderPro(); }
 
+/* ---------- paste your recipes (12-04): read what she pastes (BOP in paste.js), show it for checking, then add it ----------
+   Nothing changes until she presses Add. What we are unsure of needs one click: one choice each for ranges / sprigs / bunch amounts,
+   a number for a line with none, a name for flowers with no piece, "same flower?" for a name close to one in her list.
+   Lines we could not use are listed. Add keeps a copy for Undo. */
+var PS = null, pasteUndo = null, pasteAdding = false;   // {plan, ch, names: {key: {name, f (existing id), near: {f}|{k}, same: true|false|undefined}}, tgt: [eventId|'_new'], file}
+function pkey(name){ return BO.norm(name); }
+function openPaste(text, file){
+  $('pasteDlg').hidden = false; document.body.style.overflow = 'hidden';
+  if(text !== undefined){ $('pasteIn').value = text; readPaste(file || ''); } else if($('pasteIn').value.trim()) readPaste(); else renderPaste();
+  setTimeout(function(){ if(!$('pasteIn').value) $('pasteIn').focus(); }, 30);
+}
+function closePaste(){ $('pasteDlg').hidden = true; document.body.style.overflow = ''; }
+function emptyEvent(e){ return !e.name.trim() && !hasStems(e); }
+function readPaste(file){
+  var text = $('pasteIn').value;
+  if(!text.trim()){ PS = null; renderPaste(); return; }
+  var plan = BOP.parse(text, {known: S.example ? [] : S.flowers.map(function(f){ return f.name; }), file: file || ''});   // a file name only for the read of that file (r6 c13)
+  var old = PS;
+  // where each pasted event goes: an event of hers with the same name, else her empty open event (first one only), else a new one
+  var usedEmpty = false, tgt = plan.events.map(function(e){
+    if(S.example) return '_new';
+    var same = e.name ? S.events.filter(function(x){ return BO.norm(x.name) === BO.norm(e.name); })[0] : null;
+    if(same) return same.id;
+    if(!usedEmpty){ var open = emptyEvent(ev()) ? ev() : S.events.filter(emptyEvent)[0]; if(open){ usedEmpty = true; return open.id; } }
+    if(!e.name && plan.events.length === 1) return ev().id;
+    return '_new';
+  });
+  PS = {plan: plan, ch: {}, names: {}, tgt: tgt, flowerOk: {}, auto: tgt.map(function(){ return true; })};
+  if(old){   // she edited the text after answering: keep her answers where the same line is still there (r6 c18)
+    ['range', 'sprig', 'bunch', 'numMode', 'skippedOk'].forEach(function(k){ if(old.ch[k] !== undefined) PS.ch[k] = old.ch[k]; });
+    PS.flowerOk = old.flowerOk || {};
+    var byRaw = {}; old.plan.events.forEach(function(e){ e.pieces.forEach(function(p){ byRaw['p|' + p.raw + '|' + (p.allOf ? p.allOf.name : p.name)] = p; p.recipe.forEach(function(it){ byRaw['i|' + it.raw + '|' + (it.orig || it.name)] = it; }); }); });
+    plan.events.forEach(function(e){ e.pieces.forEach(function(p){
+      var q = byRaw['p|' + p.raw + '|' + p.name]; if(q){ if(q.edited){ p.name = q.allOf ? q.allOf.name : q.name; p.edited = true; } if(q.qtyOk){ p.qty = q.allOf ? q.allOf.qty : q.qty; p.qtyOk = true; } if(q.out) p.out = true; }
+      p.recipe.forEach(function(it){ var o = byRaw['i|' + it.raw + '|' + it.name]; if(o){ if(o.set !== undefined) it.set = o.set; if(o.out) it.out = true; if(o.mismatchOk) it.mismatchOk = true; if(o.orig){ it.orig = it.name; it.name = o.name; } } });
+    }); });
+    if(PS.ch.numMode) numMode(PS.ch.numMode);
+    old.plan.events.forEach(function(e, i){ if(old.auto && !old.auto[i] && i < PS.tgt.length){ PS.tgt[i] = old.tgt[i]; PS.auto[i] = false; } });
+  }
+  readNames(old && old.names);
+  renderPaste();
+}
+function sizeFor(it){
+  if(it.size > 1) return it.size;
+  var r = PS.names[pkey(it.name)], f = r && (r.f || (r.same && r.near && r.near.f)) ? flower(r.f || r.near.f) : null;
+  if(f && f.unit !== 'stem' && +f.size > 1) return +f.size;
+  var g = BO.guessSale(it.name); return g.unit === 'stem' ? 10 : g.size;
+}
+function stems(it){ return BOP.stemsOf(it, PS.ch, function(){ return sizeFor(it); }); }
+function pieceQty(p){ return p.qty; }
+function pieceName(p){ return p.name; }
+function numMode(v){   // "for all of them": each counted piece becomes "<name> (all N)" x 1 with the totals; back to "in one" restores it
+  PS.plan.events.forEach(function(e){ e.pieces.forEach(function(p){
+    if(v === 'all' && !p.allOf && p.qty > 1){ p.allOf = {qty: p.qty, name: p.name}; p.name = p.name + ' (all ' + p.qty + ')'; p.qty = 1; }
+    if(v !== 'all' && p.allOf){ p.qty = p.allOf.qty; p.name = p.allOf.name; delete p.allOf; }
+  }); });
+}
+function dupOf(ei, p){   // the event this goes to already has a piece with this name (pasting the same event twice: r7 N5)
+  var t = PS.tgt[ei]; if(!t || t === '_new' || S.example || !String(p.name).trim()) return '';
+  var e = S.events.filter(function(x){ return x.id === t; })[0];
+  return e && e.pieces.some(function(q){ return BO.norm(q.name) === BO.norm(p.name) && q.recipe.some(function(r){ return r.f; }); }) ? evLabel(e) : '';
+}
+function openItems(){
+  var known = S.example ? [] : S.flowers.map(function(f){ return f.name; });
+  var o = BOP.open(PS.plan, Object.assign({}, PS.ch, {known: known, flowerOk: oddOk()}));
+  Object.keys(PS.names).forEach(function(k){ var r = PS.names[k]; if(r.near && r.same === undefined && usedKey(k)) o.push({what: 'near', k: k}); });
+  PS.plan.events.forEach(function(e, ei){ e.pieces.forEach(function(p){ if(!p.out && !p.dupOk && dupOf(ei, p)) o.push({what: 'dup'}); }); });
+  return o;
+}
+function oddOk(){   // names she said are flowers, and names linked to a flower of hers
+  var ok = Object.assign({}, PS.flowerOk);
+  Object.keys(PS.names).forEach(function(k){ var r = PS.names[k]; if(r.f || (r.near && r.same)) ok[r.name] = 1; });
+  return ok;
+}
+function usedKey(k){ return PS.plan.events.some(function(e){ return e.pieces.some(function(p){ return !p.out && p.recipe.some(function(it){ return !it.out && pkey(it.name) === k; }); }); }); }
+function kindNote(it){
+  if(it.kind === 'range') return 'from ' + it.lo + '-' + it.hi;
+  if(it.kind === 'sprig') return '"sprigs", no count';
+  if(it.kind === 'bunch' && it.lo !== undefined) return it.lo + '-' + it.hi + ' bunches' + (PS.ch.bunch ? ' x ' + sizeFor(it) + ' stems/bunch' : '');
+  if(it.kind === 'bunch') return (it.frac === 0.25 ? '¼' : it.frac === 0.5 ? '½' : it.frac === 0.75 ? '¾' : it.frac) + ' bunch' + (PS.ch.bunch ? ' x ' + sizeFor(it) + ' stems/bunch' : '');
+  if(it.kind === 'missing') return it.big ? it.big + ' is too many for one piece: type the stems' : 'no stem count in "' + it.raw.slice(0, 60) + '"';
+  return '';
+}
+function nameChip(it){
+  var k = pkey(it.name), r = PS.names[k] || {};
+  if(r.f) return '<span class="chip ok">in your list</span>';
+  if(r.near && r.same === undefined) return '<span class="chip q">Same as "' + esc(r.near.name) + '"? <button class="link" data-pvsame="' + esc(k) + '">Yes</button> <button class="link" data-pvnew="' + esc(k) + '">No, new flower</button></span>';
+  if(r.near && r.same) return '<span class="chip ok">= ' + esc(r.near.name) + ' <button class="link" data-pvundo="' + esc(k) + '">undo</button></span>';
+  return '<span class="chip new">new flower</span>';
+}
+var WHY = {heading: 'heading', note: 'note', total: 'a total', unread: 'not understood', columns: '', hardgoods: 'not a flower', above: 'above the table', 'no stems': 'no stems', 'event with no pieces': 'event with no pieces'};
+function renderPaste(){
+  var el = $('pastePv');
+  if(!PS){ el.innerHTML = ''; return; }
+  var pl = PS.plan, c = BOP.tally(pl), ch = PS.ch, h = '';
+  function lines(n){ return n === 1 ? '1 line' : n + ' lines'; }
+  if(!pl.events.length){
+    el.innerHTML = '<div class="ask">We couldn\'t find recipes in this. A recipe line needs a flower and a stem count, like "3 garden roses" or "Garden rose x3", under a piece like "12 centerpieces".' +
+      (pl.skipped.length ? '<ul class="skiplist">' + pl.skipped.slice(0, 40).map(function(x){ return '<li>' + esc(x.line) + '</li>'; }).join('') + '</ul>' : '') + '</div>';
+    return;
+  }
+  var evN = pl.events.length, flowersN = Object.keys(PS.names).length;
+  h += '<div class="pvsum">We read ' + counted(c.pieces, 'piece') + ' with ' + counted(c.lines, 'flower line') + ', ' + counted(flowersN, 'flower') + (evN > 1 ? ', in ' + evN + ' events' : '') + '. Check it, fix anything, then add.</div>';
+  function btn(key, val, label){ return '<button class="btn small' + (ch[key] === val ? ' on' : '') + '" data-pvch="' + key + '" data-v="' + val + '">' + label + '</button>'; }
+  var oi = openItems(), odd = (oi.filter(function(o){ return o.what === 'odd'; })[0] || {}).names || [];
+  if(odd.length) h += '<div class="ask"><b>' + (odd.length === 1 ? 'This doesn\'t' : 'These don\'t') + ' look like flowers we know.</b> Leave out what isn\'t a flower:<div class="row">' +
+    odd.map(function(nm){ return '<span class="chip q">' + esc(nm) + ' <button class="link" data-pvodd="' + esc(nm) + '">leave out</button></span>'; }).join('') + '</div><div class="row">' +
+    '<button class="btn small" data-pvoddall="1">' + (odd.length === 1 ? 'It is a flower' : 'The rest are flowers') + '</button></div></div>';
+  if(pl.numMode === 'ask') h += '<div class="ask' + (ch.numMode ? ' done' : '') + '"><b>The stems column: is it stems in ONE piece, or for ALL of that piece together?</b><div class="row">' + btn('numMode', 'one', 'In one piece') + btn('numMode', 'all', 'For all of them') + '</div></div>';
+  var r0 = null; pl.events.forEach(function(e){ e.pieces.forEach(function(p){ p.recipe.forEach(function(it){ if(!r0 && it.kind === 'range') r0 = it; }); }); });
+  var wide = false; pl.events.forEach(function(e){ e.pieces.forEach(function(p){ p.recipe.forEach(function(it){ if(it.lo !== undefined && it.hi - it.lo >= 2) wide = true; if(!r0 && it.lo !== undefined) r0 = it; }); }); });
+  if(c.range && r0) h += '<div class="ask' + (ch.range ? ' done' : '') + '"><b>' + lines(c.range) + (c.range === 1 ? ' gives' : ' give') + ' a range, like ' + r0.lo + '-' + r0.hi + ' ' + esc(r0.name) + '.</b> Order for:<div class="row">' + btn('range', 'hi', 'The top (' + r0.hi + ')') + (wide ? btn('range', 'mid', 'The middle') : '') + btn('range', 'lo', 'The bottom (' + r0.lo + ')') + '</div></div>';
+  if(c.sprig) h += '<div class="ask' + (ch.sprig !== undefined ? ' done' : '') + '"><b>' + lines(c.sprig) + (c.sprig === 1 ? ' says' : ' say') + ' "sprigs of ..." with no count.</b> Count each as:<div class="row">' + btn('sprig', '1', '1 stem per piece') + btn('sprig', '2', '2 stems') + btn('sprig', 'out', 'Leave them out') + '</div><div class="hint">You can still change any one below.</div></div>';
+  if(c.bunch) h += '<div class="ask' + (ch.bunch ? ' done' : '') + '"><b>' + lines(c.bunch) + (c.bunch === 1 ? ' is' : ' are') + ' in bunches (like ½ bunch).</b><div class="row">' + btn('bunch', 'size', 'Turn into stems with each flower\'s bunch size') + '</div><div class="hint">Bunch sizes are our guess until you set yours under Your flowers. You can type the stems below instead.</div></div>';
+  var opts = function(sel){ return '<option value="_new"' + (sel === '_new' ? ' selected' : '') + '>A new event</option>' + (S.example ? '' : S.events.map(function(x){ return '<option value="' + x.id + '"' + (sel === x.id ? ' selected' : '') + '>' + esc(evLabel(x)) + '</option>'; }).join('')); };
+  pl.events.forEach(function(e, ei){
+    h += '<div class="pvev"><div class="pvevh"><div><label class="tiny" for="pve-' + ei + '">Event</label><input type="text" id="pve-' + ei + '" data-pve="' + ei + '" value="' + esc(e.name) + '" placeholder="' + (e.given ? '' : 'No event in your paste') + '" maxlength="80"></div>' +
+      '<div><label class="tiny" for="pvd-' + ei + '">Date</label><input type="date" id="pvd-' + ei + '" data-pvd="' + ei + '" value="' + esc(e.date) + '"></div>' +
+      '<div class="tgt"><label class="tiny" for="pvt-' + ei + '">Add to</label><select id="pvt-' + ei + '" data-pvt="' + ei + '">' + opts(PS.tgt[ei]) + '</select></div></div>';
+    e.pieces.forEach(function(p, pi){
+      var id = ei + ':' + pi, needName = p.flags.indexOf('noPiece') >= 0 && !p.name.trim(), needQty = p.flags.indexOf('noQty') >= 0 && !p.qtyOk;
+      h += '<div class="pvp' + (p.out ? ' out' : '') + '"><div class="pvph"><div><label class="tiny" for="pvpn-' + id + '">Piece</label><input type="text" id="pvpn-' + id + '" data-pvpn="' + id + '" value="' + esc(pieceName(p)) + '"' + (needName && !p.out ? ' class="need" placeholder="Name this piece"' : '') + ' maxlength="80"></div>' +
+        '<div><label class="tiny" for="pvpq-' + id + '">How many</label><input type="number" id="pvpq-' + id + '" data-pvpq="' + id + '" min="0" max="9999" step="1" inputmode="numeric" value="' + esc(pieceQty(p)) + '"' + (needQty && !p.out ? ' class="need"' : '') + '></div>' +
+        '<button class="pvx" data-pvpout="' + id + '" title="' + (p.out ? 'Put this piece back' : 'Leave this piece out') + '" aria-label="' + (p.out ? 'Put this piece back' : 'Leave this piece out') + '">' + (p.out ? '↺' : '×') + '</button>' +
+        (p.out ? '<span class="chip q">left out</span>' : needName ? '<span class="chip q">These flowers had no piece above them. Name it, or leave it out.</span>' : needQty ? '<span class="chip q">How many ' + esc(p.name.toLowerCase()) + '? <button class="link" data-pvq1="' + id + '">Just 1</button></span>' :
+          p.flags.indexOf('askPiece') >= 0 ? '<span class="chip q">Is "' + esc(p.raw || p.name) + '" a new piece? <button class="link" data-pvisp="' + id + '">Yes, a piece</button> <button class="link" data-pvnotp="' + id + '">No, its flowers go in ' + esc(e.pieces[pi - 1] ? e.pieces[pi - 1].name || 'the piece above' : 'the piece above') + '</button></span>' :
+          dupOf(ei, p) && !p.dupOk ? '<span class="chip q">' + esc(dupOf(ei, p)) + ' already has ' + esc(p.name) + '. <button class="link" data-pvdup="' + id + '">Add it again</button> or leave it out (×).</span>' :
+          p.flags.indexOf('guessPiece') >= 0 ? '<span class="chip new">we took this line as a piece</span>' : p.flags.indexOf('listOnly') >= 0 ? '<span class="chip new">your list has stems but no pieces: added as one piece</span>' : '') + '</div>';
+      if(!p.out) p.recipe.forEach(function(it, ii){
+        var rid = id + ':' + ii, n = stems(it), need = !it.out && n === null, note = kindNote(it);
+        h += '<div class="pvr' + (it.out ? ' out' : '') + '"><input type="text" aria-label="Flower" data-pvrn="' + rid + '" value="' + esc(it.name) + '" maxlength="80"' + (!it.out && !String(it.name).trim() ? ' class="need" placeholder="Flower name"' : '') + '>' +
+          '<input type="number" aria-label="Stems in one" data-pvrs="' + rid + '" min="0" max="9999" step="1" inputmode="numeric" value="' + (n === null ? '' : n) + '" placeholder="stems"' + (need ? ' class="need"' : '') + '>' +
+          '<button class="pvx" data-pvrout="' + rid + '" aria-label="' + (it.out ? 'Put back' : 'Leave out') + '" title="' + (it.out ? 'Put back' : 'Leave this flower out') + '">' + (it.out ? '↺' : '×') + '</button>' +
+          '<div class="chip-line" style="grid-column:1/-1;font-size:12px">' + (it.out ? '<span class="chip q">left out</span>' : nameChip(it) + (note ? '<span class="chip ' + (need ? 'q' : 'new') + '">' + esc(note) + '</span>' : '') + (it.mismatch !== undefined ? '<span class="chip ' + (it.mismatchOk || (it.set !== undefined && it.set !== '') ? 'new' : 'q') + '">your total column says ' + it.mismatch + ' for all ' + p.qty + (it.mismatchOk ? '' : ' <button class="link" data-pvmm="' + rid + '">' + it.n + ' in one is right</button>') + '</span>' : '')) + '</div></div>';
+      });
+      h += '</div>';
+    });
+    h += '</div>';
+  });
+  if(pl.skipped.length){
+    var look = pl.skipped.some(BOP.needsLook);
+    h += '<div class="ask' + (!look || ch.skippedOk ? ' done' : '') + '"><b>' + counted(pl.skipped.length, 'line') + ' not used</b> (headings, notes, totals). Anything here that should be a flower? Fix it in the box above.' +
+      '<ul class="skiplist">' + pl.skipped.slice(0, 200).map(function(x){ return '<li>' + esc(x.line) + (WHY[x.why] ? ' <i>(' + WHY[x.why] + ')</i>' : '') + '</li>'; }).join('') + '</ul>' +
+      (look ? '<div class="row">' + btn('skippedOk', 'yes', 'Fine, leave them out') + '</div>' : '') + '</div>';
+  }
+  h += '<div class="pvfoot"><button class="btn dark" id="btnPasteAdd"></button><span id="pasteLeft" style="font-size:14px"></span></div>';
+  var a = document.activeElement, sel = null; try{ if(a && el.contains(a) && a.selectionStart != null) sel = [a.selectionStart, a.selectionEnd, a.selectionDirection]; }catch(e){}
+  keepFocus(function(){ el.innerHTML = h; });
+  var b = document.activeElement; if(sel && b && b !== a && el.contains(b)){ try{ b.setSelectionRange(sel[0], sel[1], sel[2]); }catch(e){} }
+  pasteLeft();
+}
+function pasteLeft(){
+  if(!PS || !$('btnPasteAdd')) return;
+  var o = openItems(), n = 0, lim = pasteLimits();
+  PS.plan.events.forEach(function(e){ e.pieces.forEach(function(p){ if(!p.out && p.recipe.some(function(it){ return !it.out && (o.length || stems(it) > 0); })) n++; }); });
+  $('btnPasteAdd').textContent = 'Add ' + counted(n, 'piece');
+  $('btnPasteAdd').disabled = !!(o.length || !n || lim);
+  $('pasteLeft').innerHTML = lim ? esc(lim) : o.length ? '<button class="link" id="btnPasteNext">' + o.length + ' to check (in yellow): show the next one</button>' : n ? 'Nothing changes until you press Add. You can undo it.' : 'Nothing to add yet.';
+}
+function pasteLimits(){
+  var newEv = PS.tgt.filter(function(t, i){ return t === '_new' && PS.plan.events[i].pieces.some(function(p){ return !p.out; }); }).length;
+  if((S.example ? 0 : S.events.length) + newEv > 60) return 'That is more than 60 events. Paste fewer at a time.';
+  var big = PS.plan.events.some(function(e){ return e.pieces.some(function(p){ return !p.out && p.recipe.filter(function(it){ return !it.out; }).length > 40; }); });
+  if(big) return 'A piece has more than 40 flowers. Split it, or leave some out.';
+  if(S.flowers.length + Object.keys(PS.names).filter(function(k){ return !PS.names[k].f && !PS.names[k].same; }).length > 300) return 'That would make more than 300 flowers in your list.';
+  var per = {}, over = '';   // pieces per event, hers + pasted (r6 c2)
+  PS.plan.events.forEach(function(e, i){ var n = e.pieces.filter(function(p){ return !p.out; }).length, t = PS.tgt[i];
+    var have = t === '_new' || S.example ? 0 : (S.events.filter(function(x){ return x.id === t; })[0] || {pieces: []}).pieces.filter(function(p){ return p.name.trim() || p.recipe.some(function(r){ return r.f; }); }).length;
+    var key = t === '_new' ? '_new' + i : t; per[key] = (per[key] || have) + n; if(per[key] > 80) over = (e.name || 'One event') + ' would have ' + per[key] + ' pieces; an event holds 80. Split it into two events, or leave some out.'; });
+  if(over) return over;
+  return '';
+}
+function ppRef(s){ var a = String(s).split(':').map(Number), e = PS.plan.events[a[0]], p = e && e.pieces[a[1]]; return {e: e, p: p, it: p && a.length > 2 ? p.recipe[a[2]] : null}; }
+function addPaste(){
+  if(!PS || openItems().length || pasteLimits()) return;
+  var snap = JSON.stringify(S), wasEx = S.example, newFl = 0, addedP = 0, evs = {}, starter = null;
+  if(S.example){ S = blank(); starter = S.events[0]; }   // the example goes; its blank first event takes the first pasted event (r6 c1)
+  var ids = {};
+  function fid(name, it){
+    var k = pkey(name), r = PS.names[k] || {};
+    if(ids[k]) return ids[k];
+    if(r.f && flower(r.f)) return (ids[k] = r.f);
+    if(r.near && r.same){ if(r.near.f && flower(r.near.f)) return (ids[k] = r.near.f); if(r.near.k) return (ids[k] = fid(PS.names[r.near.k].name, it)); }
+    var f = newFlower(r.name || name, it.size > 1 ? {unit: 'bunch', size: it.size} : null); if(it.supplier) f.supplier = it.supplier;
+    S.flowers.push(f); newFl++; return (ids[k] = f.id);
+  }
+  var first = null;
+  PS.plan.events.forEach(function(e, ei){
+    var pcs = e.pieces.filter(function(p){ return !p.out; }).map(function(p){
+      var rc = p.recipe.filter(function(it){ return !it.out && stems(it) > 0 && String(it.name).trim(); }).map(function(it){ return {f: fid(it.name, it), n: Math.min(9999, stems(it))}; });
+      return rc.length ? {id: uid('p'), name: String(pieceName(p) || '').slice(0, 80), qty: Math.min(9999, Math.max(0, Math.floor(+pieceQty(p) || 0))), recipe: rc.slice(0, 40)} : null;
+    }).filter(Boolean);
+    if(!pcs.length) return;
+    var t = PS.tgt[ei], target = t === '_new' ? null : S.events.filter(function(x){ return x.id === t; })[0];
+    if(!target && starter && !evs[starter.id]){ target = starter; starter = null; }
+    if(!target){ target = newEvent(); target.pieces = []; S.events.push(target); }
+    if(emptyEvent(target)) target.pieces = target.pieces.filter(function(p){ return p.name.trim() || p.recipe.some(function(r){ return r.f || r.n; }); });
+    if(!target.name.trim() && e.name) target.name = e.name.slice(0, 80);
+    if(!target.date && e.date) target.date = e.date;
+    target.pieces = target.pieces.concat(pcs).slice(0, 80); addedP += pcs.length; evs[target.id] = 1; if(!first) first = target;
+  });
+  if(!first){ say('Nothing to add.'); return; }
+  S.sel = first.id; built = true; ownEdit = true;
+  if(!valid(S)){ S = JSON.parse(snap); say('Something went wrong. Nothing was changed.'); return; }
+  pasteAdding = true; changed(true); pasteAdding = false; renderAll(); track('paste-used');
+  pasteUndo = {snap: snap, wasEx: wasEx};
+  $('pasteDoneT').textContent = 'Added ' + counted(addedP, 'piece') + ' to ' + counted(Object.keys(evs).length, 'event') + (newFl ? ', ' + counted(newFl, 'new flower') + ' (set their bunch sizes and prices under Your flowers)' : '') + '.';
+  $('pasteDone').hidden = false; closePaste(); PS = null; $('pasteIn').value = '';
+  $('pasteDone').scrollIntoView({behavior: 'smooth', block: 'start'});
+}
+function readPasteFile(file){
+  if(!file) return;
+  if(!/\.(csv|tsv|txt|text|md)$/i.test(file.name) && !/^text\//.test(file.type || '')){
+    openPaste(); $('pastePv').innerHTML = '<div class="ask">We can\'t open ' + esc(file.name.split('.').pop().toUpperCase()) + ' files here. Open it, select your recipes, copy, and paste them in the box. (In Excel or Sheets you can also save it as CSV.)</div>'; return;
+  }
+  if(file.size > 2e6){ openPaste(); $('pastePv').innerHTML = '<div class="ask">That file is too big for recipes (over 2 MB).</div>'; return; }
+  var rd = new FileReader(); rd.onload = function(){ openPaste(String(rd.result || ''), file.name); }; rd.readAsText(file);
+}
+var pasteT = 0;
+document.addEventListener('input', function(e){
+  var t = e.target, d = t.dataset, x;
+  if(t.id === 'pasteIn'){ clearTimeout(pasteT); pasteT = setTimeout(function(){ readPaste(); }, 250); return; }
+  if(!PS) return;
+  if(d.pvrs){ x = ppRef(d.pvrs); if(x.it){ x.it.set = t.value === '' ? '' : Math.max(0, Math.min(9999, Math.floor(+t.value) || 0)); t.classList.toggle('need', t.value === '' && stems(x.it) === null); pasteLeft(); } return; }
+  if(d.pvpq){ x = ppRef(d.pvpq); if(x.p){ x.p.qty = Math.max(0, Math.min(9999, Math.floor(+t.value) || 0)); x.p.qtyOk = true; t.classList.remove('need'); pasteLeft(); } return; }
+  if(d.pvpn){ x = ppRef(d.pvpn); if(x.p){ x.p.name = t.value.slice(0, 80); x.p.edited = true; if(t.value.trim()) t.classList.remove('need'); pasteLeft(); } return; }
+  if(d.pve){ x = PS.plan.events[+d.pve]; if(x) x.name = t.value.slice(0, 80); return; }
+});
+document.addEventListener('change', function(e){
+  var t = e.target, d = t.dataset, x;
+  if(!PS) return;
+  if(d.pvrn){ x = ppRef(d.pvrn); if(x.it){ var nm = t.value.trim().replace(/\s+/g, ' ').slice(0, 80); if(!nm){ t.value = x.it.name; return; } if(x.it.orig === undefined) x.it.orig = x.it.name; x.it.name = nm; readNames(); later(function(){ renderPaste(); }); } return; }
+  if(d.pvd){ x = PS.plan.events[+d.pvd]; if(x) x.date = /^\d{4}-\d{2}-\d{2}$/.test(t.value) ? t.value : ''; return; }
+  if(d.pvt){ PS.tgt[+d.pvt] = t.value; PS.auto[+d.pvt] = false; pasteLeft(); return; }
+  if(d.pve !== undefined && PS.auto[+d.pve]){   // she named the event like one of hers: it goes there, not into a twin (r6 S2)
+    var en = PS.plan.events[+d.pve].name, same = en.trim() && !S.example ? S.events.filter(function(z){ return BO.norm(z.name) === BO.norm(en); })[0] : null;
+    var was = PS.tgt[+d.pve]; if(same) PS.tgt[+d.pve] = same.id; else if(S.events.some(function(z){ return z.id === was && z.name.trim(); })) PS.tgt[+d.pve] = '_new';
+    if(PS.tgt[+d.pve] !== was) later(function(){ renderPaste(); });
+    return;
+  }
+});
+function wordKey(n){ return BO.norm(n).split(' ').sort().join(' '); }
+function readNames(old){   // match every pasted name to her list and to the names before it; keep answers she gave (same pair)
+  old = old || PS.names || {}; var names = {}, order = [], pool = S.example ? [] : S.flowers.slice();
+  PS.plan.events.forEach(function(e){ e.pieces.forEach(function(p){ p.recipe.forEach(function(it){
+    var k = pkey(it.name); if(!k || names[k]) return;
+    var m = BO.match(it.name, pool), r = {name: it.name};
+    if(m && m.exact) r.f = m.f.id;
+    else if(m) r.near = {f: m.f.id, name: m.f.name};
+    else {
+      var w = wordKey(it.name), wf = pool.filter(function(f){ return wordKey(f.name) === w; })[0];
+      if(wf) r.near = {f: wf.id, name: wf.name};
+      else {   // close to a name earlier in this paste ("Ranunculus" / "Ranunculous", "Lisianthus Pink" / "Pink Lisianthus")
+        var wk = order.filter(function(kk){ return wordKey(names[kk].name) === w; })[0];
+        var m2 = wk ? null : BO.match(it.name, order.map(function(kk){ return {id: kk, name: names[kk].name}; }));
+        if(wk) r.near = {k: wk, name: names[wk].name}; else if(m2 && !m2.exact) r.near = {k: m2.f.id, name: m2.f.name};
+      }
+    }
+    if(old[k] && old[k].near && r.near && old[k].same !== undefined && old[k].near.name === r.near.name) r.same = old[k].same;
+    names[k] = r; order.push(k);
+  }); }); });
+  PS.names = names;
+}
+document.addEventListener('click', function(e){
+  var t = e.target.closest('button'); if(!t) return;
+  var d = t.dataset, x;
+  if(t.id === 'btnPaste'){ openPaste(); return; }
+  if(t.id === 'btnPasteClose'){ closePaste(); return; }
+  if(t.id === 'btnPasteFile'){ var f = document.createElement('input'); f.type = 'file'; f.accept = '.csv,.tsv,.txt,text/csv,text/plain'; f.onchange = function(){ readPasteFile(f.files[0]); }; f.click(); return; }
+  if(t.id === 'btnPasteAdd'){ addPaste(); return; }
+  if(t.id === 'btnPasteNext'){   // the next thing in yellow that still needs her
+    var nx = Array.prototype.filter.call(document.querySelectorAll('#pastePv .ask:not(.done), #pastePv .need, #pastePv .chip.q [data-pvsame], #pastePv .chip.q [data-pvq1]'), function(x){ return x.offsetParent; })[0];
+    if(nx){ nx.scrollIntoView({behavior: 'smooth', block: 'center'}); var fo = nx.matches('input,button') ? nx : nx.querySelector('button,input'); if(fo) setTimeout(function(){ fo.focus({preventScroll: true}); }, 350); }
+    return;
+  }
+  if(t.id === 'btnPasteUndo'){
+    if(!pasteUndo) return; var o = JSON.parse(pasteUndo.snap); if(!valid(o)) return;
+    S = o; if(pasteUndo.wasEx){ S.example = true; try{ localStorage.removeItem(KEY); }catch(err){} } else save();
+    pasteUndo = null; $('pasteDone').hidden = true; renderAll(); say('Undone. Your recipes are as they were.'); return;
+  }
+  if(!PS) return;
+  if(d.pvch){ PS.ch[d.pvch] = PS.ch[d.pvch] === d.v && d.pvch !== 'skippedOk' ? undefined : d.v; if(PS.ch[d.pvch] === undefined) delete PS.ch[d.pvch]; if(d.pvch === 'numMode') numMode(PS.ch.numMode); renderPaste(); return; }
+  if(d.pvsame || d.pvnew || d.pvundo){ var k = d.pvsame || d.pvnew || d.pvundo; if(PS.names[k]){ if(d.pvundo) delete PS.names[k].same; else PS.names[k].same = !!d.pvsame; } renderPaste(); return; }
+  if(d.pvodd){ var lk = d.pvodd.toLowerCase(); PS.plan.events.forEach(function(e){ e.pieces.forEach(function(p){ p.recipe.forEach(function(it){ if(it.name.toLowerCase() === lk) it.out = true; }); }); }); renderPaste(); return; }
+  if(d.pvoddall){ openItems().forEach(function(o){ if(o.what === 'odd') o.names.forEach(function(nm){ PS.flowerOk[nm] = 1; }); }); renderPaste(); return; }
+  if(d.pvisp){ x = ppRef(d.pvisp); if(x.p) x.p.flags = x.p.flags.filter(function(f){ return f !== 'askPiece'; }); renderPaste(); return; }
+  if(d.pvnotp){ x = ppRef(d.pvnotp); var pi0 = +d.pvnotp.split(':')[1], prev = x.e && x.e.pieces[pi0 - 1];
+    if(x.p && prev){ prev.recipe = prev.recipe.concat(x.p.recipe); x.e.pieces.splice(pi0, 1); PS.plan.skipped.push({line: x.p.raw || x.p.name, why: 'heading'}); } renderPaste(); return; }
+  if(d.pvdup){ x = ppRef(d.pvdup); if(x.p) x.p.dupOk = true; renderPaste(); return; }
+  if(d.pvmm){ x = ppRef(d.pvmm); if(x.it) x.it.mismatchOk = true; renderPaste(); return; }
+  if(d.pvq1){ x = ppRef(d.pvq1); if(x.p){ x.p.qtyOk = true; x.p.qty = x.p.qty || 1; } renderPaste(); return; }
+  if(d.pvpout){ x = ppRef(d.pvpout); if(x.p) x.p.out = !x.p.out; renderPaste(); return; }
+  if(d.pvrout){ x = ppRef(d.pvrout); if(x.it) x.it.out = !x.it.out; renderPaste(); return; }
+});
+document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && !$('pasteDlg').hidden){ closePaste(); } });
+$('pasteDlg').addEventListener('click', function(e){ if(e.target === $('pasteDlg')) closePaste(); });
+/* a file dropped anywhere on the page; text pasted on the page outside a field opens the paste box with it */
+['dragenter', 'dragover'].forEach(function(n){ document.addEventListener(n, function(e){ if(e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types || [], 'Files') >= 0){ e.preventDefault(); $('pasteBox').classList.add('drag'); } }); });
+['dragleave', 'drop'].forEach(function(n){ document.addEventListener(n, function(){ $('pasteBox').classList.remove('drag'); }); });
+document.addEventListener('drop', function(e){ var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]; if(f){ e.preventDefault(); readPasteFile(f); } });
+document.addEventListener('paste', function(e){
+  if(isField(e.target) || !$('pasteDlg').hidden) return;
+  var text = (e.clipboardData || window.clipboardData).getData('text'); if(!text || !text.trim() || text.split('\n').length < 2 && text.length < 12) return;
+  e.preventDefault(); openPaste(text);
+});
+
 renderAll();
 try{ var seenPro = false; new IntersectionObserver(function(es){ es.forEach(function(x){ if(x.isIntersecting && !seenPro && !isPro() && !autoScrolled && (touched || window.scrollY > 300)){ seenPro = true; track('pro-view'); } }); }).observe($('proSec')); }catch(e){}
 window.addEventListener('wheel', function(){ autoScrolled = false; }, {passive: true}); window.addEventListener('touchmove', function(){ autoScrolled = false; }, {passive: true});
@@ -1165,7 +2027,7 @@ if(GC_CODE){ var gs = document.createElement('script'); gs.async = true; gs.src 
   }catch(err){} }
   ['click', 'auxclick'].forEach(function(t){ document.addEventListener(t, swap, true); });
 })('bo', 'bo.own', /^(bo\d+-[a-z0-9]{5}|bob\d{4})(-s)?$/, CHECKOUT_HOME, PRICE);
-window.BOAPP = {state: function(){ return S; }, order: function(){ return lastOrder; }, text: orderText, pending: function(){ return QUEUE.length + (SENDING ? 1 : 0); }};   // for tests
+window.BOAPP = {state: function(){ return S; }, order: function(){ return lastOrder; }, text: orderText, pending: function(){ return QUEUE.length + (SENDING ? 1 : 0); }, paste: function(){ return PS; }};   // for tests
 })();
 </script>
 </body>
