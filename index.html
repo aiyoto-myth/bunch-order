@@ -1067,6 +1067,29 @@ window.addEventListener('pagehide', function(){   // leaving early: send up to 3
   try{ if(window.goatcounter && window.goatcounter.count) for(var k = 0; k < 3 && QUEUE.length; k++) send(QUEUE.shift()); }catch(e){}
 });
 function trackOnce(name){ if(ONCE[name]) return; ONCE[name] = 1; track(name); }
+/* ---------- unified funnel (marketing/FUNNEL_STANDARD.md, 12-06): the same u-* names in every tool, sent on top of the events above ----------
+   u-start / u-result / u-export / u-wall / u-return: once per tab (a reload included), plus a copy tagged .mail (this tab came in on a letter
+   code bo2-xxxxx / bob0001 or its -s pass-on) or .web. u-size-<tier>: pieces (bouquets, centerpieces...) across the florist's own events: the
+   free line only caps the recipe book, which most never open, so the pieces are the size. The highest tier sent is kept in this browser;
+   a jump sends every tier in between, so u-size-X counts browsers that ever planned X pieces. The example never counts.
+   Self-tests send only "<event>.selftest..." (track does that); ?via=selftest...&fire=all sends each u-* once too. */
+var U_EVENTS = ['u-start', 'u-result', 'u-export', 'u-wall', 'u-return', 'u-size-1', 'u-size-2', 'u-size-3-5', 'u-size-6-10', 'u-size-11-20', 'u-size-21-50', 'u-size-51+'];
+var U_MAIL = !SELFTEST && !!codeOf(SRC);
+var U_ONCE = {}, U_SIZE = -1, U_TIERS = ['1', '2', '3-5', '6-10', '11-20', '21-50', '51+'];
+function uOnce(name){ if(U_ONCE[name]) return true; U_ONCE[name] = 1; try{ var o = JSON.parse(sessionStorage.getItem('bo.u1') || '{}') || {}; if(o[name]) return true; o[name] = 1; sessionStorage.setItem('bo.u1', JSON.stringify(o)); }catch(e){} return false; }
+function trackU(name){ if(uOnce(name)) return; track(name); if(!SELFTEST) track(name + (U_MAIL ? '.mail' : '.web')); }
+function uSize(n){
+  var t = n >= 51 ? 6 : n >= 21 ? 5 : n >= 11 ? 4 : n >= 6 ? 3 : n >= 3 ? 2 : n >= 2 ? 1 : n >= 1 ? 0 : -1, had = U_SIZE;
+  try{ var k = parseInt(localStorage.getItem('bo.usize'), 10); if(k > had) had = Math.min(k, 6); }catch(e){}   // another tab may have sent it
+  if(t <= had) return;
+  U_SIZE = t; try{ localStorage.setItem('bo.usize', String(t)); }catch(e){}
+  for(var i = had + 1; i <= t; i++) trackU('u-size-' + U_TIERS[i]);
+}
+function uToday(){ var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+/* the florist's own data changed (an edit once they have their own events, flowers or pieces: built) */
+function uEdit(){ if(S.example || !built) return; trackU('u-start'); try{ if(!localStorage.getItem('bo.uday')) localStorage.setItem('bo.uday', uToday()); }catch(e){}
+  if(U_EXP.length && !U_EXSAVED){ U_EXSAVED = true; lsSet('bo.uex', U_EXP); }   // pieces that came with the example never count, also after a reload
+  uSize(S.events.reduce(function(n, e){ return n + e.pieces.filter(function(p){ return U_EXP.indexOf(p.id) < 0 && (String(p.name || '').trim() || p.recipe.some(function(r){ return r.f; })); }).length; }, 0)); }
 
 /* ---------- state ---------- */
 function lsGet(k, d){ try{ var t = localStorage.getItem(k); return t ? JSON.parse(t) : d; }catch(e){ return d; } }
@@ -1128,6 +1151,7 @@ function valid(st){
 }
 var S = lsGet(KEY, null);
 if(!valid(S)) S = example();
+var U_EXP = S.example ? S.events.reduce(function(a, e){ return a.concat(e.pieces.map(function(p){ return p.id; })); }, []) : (function(){ var a = lsGet('bo.uex', []); return Array.isArray(a) ? a.slice(0, 50) : []; })(), U_EXSAVED = !S.example;
 var PRO = lsGet(PROKEY, null);
 function isPro(){ return !!(PRO && (PRO.email || PRO.gift)); }
 var autoScrolled = false;   // the page scrolled itself (?bought=1): not a Pro view
@@ -1140,7 +1164,7 @@ function changed(real){
   if(S.example){ S.example = false; $('exNote').hidden = true; }
   if(!touched){ touched = true; trackOnce('tool-start'); }
   if(real) ownEdit = true;
-  save();
+  save(); uEdit();
 }
 
 /* ---------- helpers ---------- */
@@ -1306,7 +1330,7 @@ function renderPad(){
     '<button class="btn" id="btnPrint"' + dis + '>Print order</button><button class="btn" id="btnMake"' + dis + '>Print make sheets</button></div>';
   keepFocus(function(){ $('padIn').innerHTML = h; });
   $('mbarN').textContent = unitsText(o.units); $('mbarC').textContent = o.cost ? ' · ' + money(o.cost) + (o.unpriced ? ' + ' + o.unpriced + ' unpriced' : '') : '';
-  if(built && ownEdit && o.lines.length) trackOnce('order-made');
+  if(built && ownEdit && o.lines.length){ trackOnce('order-made'); trackU('u-result'); }   // u-result = the wholesale order from their own pieces (order-made)
 }
 function lineHTML(l, evs, multi){
   var f = flower(l.f), hint = BO.spareHint(l, evs);
@@ -1473,7 +1497,7 @@ window.addEventListener('afterprint', function(){ printKind = 'order'; });
 /* ---------- editing ---------- */
 function findPiece(id){ var e = ev(); for(var i = 0; i < e.pieces.length; i++) if(e.pieces[i].id === id) return e.pieces[i]; return null; }
 function rowRef(s){ var a = s.split(':'), p = findPiece(a[0]); return p ? {p: p, j: +a[1], r: p.recipe[+a[1]]} : null; }
-function nudgePro(why, what){ track('pro-limit'); track('limit-' + what); say(why); $('proSec').scrollIntoView({behavior: 'smooth'}); }
+function nudgePro(why, what){ track('pro-limit'); track('limit-' + what); trackU('u-wall'); say(why); $('proSec').scrollIntoView({behavior: 'smooth'}); }
 function cloneRecipe(rc){ return rc.map(function(r){ return {f: r.f, n: r.n}; }); }
 function mergeFlower(from, into){   // every recipe that used `from` now uses `into`; cooler stems add up; a missing supplier is taken over
   if(from.onhand !== '' || into.onhand !== '') into.onhand = (+into.onhand || 0) + (+from.onhand || 0);
@@ -1599,7 +1623,7 @@ document.addEventListener('click', function(e){
   if(d.rdel){ x = rowRef(d.rdel); if(!x) return; x.p.recipe.splice(x.j, 1); changed(true); renderSheet(); renderFlowers(); renderPad(); return; }
   if(d.fdel){ S.flowers = S.flowers.filter(function(f){ return f.id !== d.fdel; }); changed(); renderFlowers(); return; }
   if(d.openfl){ $('flist').open = true; $('flist').scrollIntoView({behavior: 'smooth'}); return; }
-  if(d.gopro){ if(d.gopro === 'combine'){ track('pro-limit'); track('limit-combine'); } $('proSec').scrollIntoView({behavior: 'smooth'}); return; }
+  if(d.gopro){ if(d.gopro === 'combine'){ track('pro-limit'); track('limit-combine'); trackU('u-wall'); } $('proSec').scrollIntoView({behavior: 'smooth'}); return; }
   if(t.id === 'btnShare'){ var own = lsGet('bo.own', []), me = PER && !/-s$/.test(PER) && !SELFTEST ? PER : (Array.isArray(own) && own.length ? own[own.length - 1] : '');   // this page's own code first
     copy('https://samsbench.com/bunch-order/?via=' + (me ? me + '-s' : 'share'), 'Link copied. Paste it into an email or message.'); trackOnce('share-copy'); return; }
   if(t.id === 'btnBlank'){ S = blank(); touched = true; built = true; trackOnce('tool-start'); save(); renderAll(); $('evName').focus(); return; }
@@ -1610,15 +1634,15 @@ document.addEventListener('click', function(e){
   }
   if(t.id === 'btnCopy' || d.copysup){
     if(!lastOrder || !lastOrder.lines.length) return; var key = d.copysup || ''; flushLater(); renderPad();
-    track('copy-order'); trackOnce('order-used');
+    track('copy-order'); trackOnce('order-used'); if(built) trackU('u-export');
     var blk = key ? supplierBlocks(lastOrder.lines).filter(function(bl){ return bl.key === key; })[0] : null;
     var miss = (blk ? blk.lines : lastOrder.lines).filter(function(l){ return l.noSize; }).length;
     var to = blk && key !== '~none' ? blk.sup : 'your wholesaler';
     var gs = (blk ? blk.lines : lastOrder.lines).filter(function(l){ var f = flower(l.f); return f && !f.ok && l.unit !== 'stem' && !l.noSize && l.units > 0; }).length;
     copy(orderText(key), miss ? 'Copied, but ' + miss + ' flower' + (miss > 1 ? 's have' : ' has') + ' no bunch size yet: marked ?? in the text.' : gs ? 'Copied. ' + gs + ' bunch size' + (gs > 1 ? 's are' : ' is') + ' our guess, marked with ? in the text. Check them under Your flowers.' : 'Order copied. Paste it into a text or email to ' + to + '.'); return;
   }
-  if(t.id === 'btnPrint'){ if(!lastOrder || !lastOrder.lines.length) return; track('print-order'); doPrint('order'); return; }
-  if(t.id === 'btnMake'){ if(!lastOrder || !lastOrder.lines.length) return; track('print-make'); doPrint('make'); return; }
+  if(t.id === 'btnPrint'){ if(!lastOrder || !lastOrder.lines.length) return; track('print-order'); if(built) trackU('u-export'); doPrint('order'); return; }
+  if(t.id === 'btnMake'){ if(!lastOrder || !lastOrder.lines.length) return; track('print-make'); if(built) trackU('u-export'); doPrint('make'); return; }
   if(t.id === 'btnBuy'){ lsSet('bo.srcl', SRC && !SELFTEST ? {v: SRC, t: Date.now()} : null); track('buy-click'); return; }   // the return tab reads this   // opens Whop in a new tab, so the queued hits still leave from this one
   if(t.id === 'btnUnlock'){ unlock(); return; }
   if(t.id === 'btnHow'){ $('howSec').scrollIntoView({behavior: 'smooth'}); return; }
@@ -1628,7 +1652,7 @@ document.addEventListener('click', function(e){
     var f = document.createElement('input'); f.type = 'file'; f.accept = '.json,application/json';
     f.onchange = function(){ var rd = new FileReader(); rd.onload = function(){ try{ var o = JSON.parse(rd.result); if(!valid(o)) throw 0;
       o.example = false;
-      if(hasOwn() && JSON.stringify(o) !== JSON.stringify(S) && !confirm('Replace everything in Bunch Order on this device with this backup?\n\nWhat is here now (' + counted(S.events.length, 'event') + ', ' + counted(S.flowers.length, 'flower') + ', ' + counted(S.book.length, 'saved recipe') + ') will be gone. To keep it, cancel and save a backup first.')) return; S = o; touched = true; built = true; save(); renderAll(); track('restore'); say('Backup restored.'); }catch(err){ say('That file is not a Bunch Order backup.'); } }; if(f.files[0]) rd.readAsText(f.files[0]); };
+      if(hasOwn() && JSON.stringify(o) !== JSON.stringify(S) && !confirm('Replace everything in Bunch Order on this device with this backup?\n\nWhat is here now (' + counted(S.events.length, 'event') + ', ' + counted(S.flowers.length, 'flower') + ', ' + counted(S.book.length, 'saved recipe') + ') will be gone. To keep it, cancel and save a backup first.')) return; S = o; touched = true; built = true; save(); renderAll(); track('restore'); say('Backup restored.'); uEdit(); }catch(err){ say('That file is not a Bunch Order backup.'); } }; if(f.files[0]) rd.readAsText(f.files[0]); };
     f.click(); return;
   }
 });
@@ -1981,6 +2005,8 @@ document.addEventListener('paste', function(e){
 });
 
 renderAll();
+/* u-return: their own order book was saved on an earlier day (before 12-06 there was no bo.uday: those browsers start counting from today) */
+if(!S.example){ (function(){ var d = ''; try{ d = localStorage.getItem('bo.uday') || ''; if(!d) localStorage.setItem('bo.uday', uToday()); }catch(e){} if(d && d < uToday()) trackU('u-return'); })(); }
 try{ var seenPro = false; new IntersectionObserver(function(es){ es.forEach(function(x){ if(x.isIntersecting && !seenPro && !isPro() && !autoScrolled && (touched || window.scrollY > 300)){ seenPro = true; track('pro-view'); } }); }).observe($('proSec')); }catch(e){}
 window.addEventListener('wheel', function(){ autoScrolled = false; }, {passive: true}); window.addEventListener('touchmove', function(){ autoScrolled = false; }, {passive: true});
 if(GC_CODE){ var gs = document.createElement('script'); gs.async = true; gs.src = '//gc.zgo.at/count.js'; gs.setAttribute('data-goatcounter', 'https://' + GC_CODE + '.goatcounter.com/count');
@@ -1996,6 +2022,7 @@ if(GC_CODE){ var gs = document.createElement('script'); gs.async = true; gs.src 
     if(!isPro()){ autoScrolled = true; setTimeout(function(){ $('proSec').scrollIntoView(); var k = $('proKey'); if(k) k.focus(); }, 400); } }
   if(SELFTEST && q.get('fire') === 'all'){   // live measurement check only: every funnel event once, as "<event>.selftest..."
     Object.keys(FUNNEL_EV).forEach(function(n){ track(n); });
+    U_EVENTS.forEach(function(n){ track(n); });
   }
 })();
 /* ---------- paid pass-on links (11-30; the same block in 15 tools, only its last line differs) ----------
