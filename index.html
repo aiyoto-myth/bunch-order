@@ -972,9 +972,9 @@ var $ = function(id){ return document.getElementById(id); };
 var SITE = 'https://samsbench.com/bunch-order/';
 var APP_KEY = 'bunch-order';
 var VERIFY_URL = 'https://app-bizz-api.whop.site/api/verify';
-var CHECKOUT_HOME = 'https://whop.com/checkout/ch_knrageSYBPAVYOB/';
-var CHECKOUT_PLAN = 'https://whop.com/checkout/plan_gXU59HKQzY9vh';
-var PRICE = '$29';
+var CHECKOUT_HOME = 'https://whop.com/checkout/ch_Q18mvSqBkHw52TX/';   // 12-17 (user 12-16): first month free, then $5 a month; returns to ?bought=1
+var CHECKOUT_PLAN = 'https://whop.com/checkout/plan_l3i6bptx5yVgI';   // same monthly plan, used with ?a=<affiliate>
+var PRICE = '$5';   // a month (the pass-on block reads its tier from this)
 /* 11-25 (attack fix #6, user approved): gift codes are checked by app-bizz-api; their fingerprints are no longer in this
    page, so they can't be cracked offline. build.py writes them to gift_hashes.json for the server (apps/_whop-api/sync_gifts.py).
    giftAsk(h) asks the server once; GIFT keeps the old call sites working. */
@@ -1035,7 +1035,7 @@ var PER = GROUP !== SRC ? SRC : '', PER_TAG = !(codeOf(SRC) || {}).bulk;
 var PER_EV = {'tool-start':1, 'order-made':1, 'pro-gift':1, 'buy-click':1, 'bought-return':1, 'share-copy':1};
 var FUNNEL_EV = {'tool-start':1, 'order-made':1, 'event-2':1, 'order-used':1, 'copy-order':1, 'print-order':1, 'print-make':1,
                  'savings-shown':1, 'pro-view':1, 'pro-limit':1, 'limit-book':1, 'limit-combine':1, 'buy-click':1, 'bought-return':1,
-                 'pro-unlocked':1, 'pro-notfound':1, 'pro-gift':1, 'combine-used':1, 'book-save':1, 'new-week':1, 'share-copy':1, 'paste-used':1};
+                 'pro-unlocked':1, 'pro-notfound':1, 'pro-gift':1, 'combine-used':1, 'book-save':1, 'new-week':1, 'share-copy':1, 'paste-used':1, 'pro-lapsed':1};
 var ONCE = {}, QUEUE = [], SENDING = false, GC_READY = 0, MARK = {};
 function store(scope){ try{ return scope === 'l' ? localStorage : sessionStorage; }catch(e){ return null; } }
 function once(n, scope){   // 's' = once per visit (a reload is not a new visit), 'l' = once per browser; marked seen only when the hit leaves
@@ -1154,6 +1154,17 @@ if(!valid(S)) S = example();
 var U_EXP = S.example ? S.events.reduce(function(a, e){ return a.concat(e.pieces.map(function(p){ return p.id; })); }, []) : (function(){ var a = lsGet('bo.uex', []); return Array.isArray(a) ? a.slice(0, 50) : []; })(), U_EXSAVED = !S.example;
 var PRO = lsGet(PROKEY, null);
 function isPro(){ return !!(PRO && (PRO.email || PRO.gift)); }
+/* 12-17 (user 12-16): Pro is now monthly, so an email unlock is re-checked once a week; a cancelled or lapsed plan stops being Pro.
+   A failed check (offline, server down) keeps Pro. Old one-time buyers still verify as valid. Gift codes are not re-checked. */
+function recheckPro(){
+  if(!PRO || !PRO.email || Date.now() - (+PRO.checked || 0) < 7 * 864e5) return;
+  try{ fetch(VERIFY_URL, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({app: APP_KEY, email: PRO.email})})
+    .then(function(r){ return r.ok ? r.json() : null; }).then(function(j){
+      if(!j || !j.ok) return;
+      if(j.valid){ PRO.checked = Date.now(); lsSet(PROKEY, PRO); }
+      else { PRO = null; try{ localStorage.removeItem(PROKEY); }catch(e){} track('pro-lapsed'); renderAll(); }
+    }).catch(function(){}); }catch(e){}
+}
 var autoScrolled = false;   // the page scrolled itself (?bought=1): not a Pro view
 var touched = false;   // the visitor changed something in this load (looking at the example is not use)
 var ownEdit = false;   // ...and it was a quantity, stems, a flower or a piece (not just a name)
@@ -1361,23 +1372,23 @@ function saveBox(evs){
   if(built && ownEdit) trackOnce('savings-shown');
   return '<div class="save"><div class="big">Ordering your ' + withStems.length + ' events together saves ' + esc(unitsText(all.saved.units)) + (all.saved.cost > 0 ? ' (' + esc(money(all.saved.cost)) + ')' : '') + '</div>' +
     '<div style="font-size:14px;margin-top:4px">One at a time: ' + esc(unitsText(all.separate.units)) + '. Together: ' + esc(unitsText(all.together.units)) + '. Pro puts them in one order and splits the cost back to each event.</div>' +
-    '<div class="row" style="margin-top:8px"><button class="btn pink small" data-gopro="combine">Combine them · ' + esc(PRICE) + ' once</button></div></div>';
+    '<div class="row" style="margin-top:8px"><button class="btn pink small" data-gopro="combine">Combine them · first month free</button></div></div>';
 }
 
 function renderPro(){
   if(isPro()){
-    $('proBody').innerHTML = '<p><b>Pro is on' + (PRO.email ? ' for ' + esc(PRO.email) : '') + '.</b> Tick the events you want in one order at the top of the order pad. ' + (PRO.gift && !PRO.email ? 'It came with your gift code.' : 'Thank you for buying it.') + '</p>';
+    $('proBody').innerHTML = '<p><b>Pro is on' + (PRO.email ? ' for ' + esc(PRO.email) : '') + '.</b> Tick the events you want in one order at the top of the order pad. ' + (PRO.gift && !PRO.email ? 'It came with your gift code.' : 'Thank you.') + '</p>';
     return;
   }
-  $('proBody').innerHTML = '<div class="row" style="gap:16px;align-items:flex-end"><span class="price">' + esc(PRICE) + '</span><span>once. No subscription, no booking fee on your proposals.</span></div>' +
+  $('proBody').innerHTML = '<div class="row" style="gap:16px;align-items:flex-end"><span class="price">' + esc(PRICE) + '</span><span>a month, first month free. Cancel any time. No booking fee on your proposals.</span></div>' +
     '<ul><li><b>One order for the whole week:</b> tick any events and they round together, so Saturday\'s extra stems cover Sunday.</li>' +
     '<li><b>Each event\'s true flower cost</b>, with its share of the buffer and rounding, so every quote and invoice is honest.</li>' +
     '<li><b>A recipe book with no limit</b> (free keeps ' + FREE_BOOK + ' recipes): your centerpiece and bouquet recipes, ready for every wedding.</li>' +
     '<li><b>Make sheets for every event</b> in one print.</li></ul>' +
-    '<p>The free version does the whole order for one event at a time, for as long as you like.</p>' +
-    '<div class="row"><a class="btn pink" id="btnBuy" href="#" target="_blank" rel="noopener">Buy Pro · ' + esc(PRICE) + '</a></div>' +
+    '<p>The free version does the whole order for one event at a time, for as long as you like. Pro is free for the first month, then ' + esc(PRICE) + ' a month. Cancel any time.</p>' +
+    '<div class="row"><a class="btn pink" id="btnBuy" href="#" target="_blank" rel="noopener">Try Pro free for a month</a></div>' +
     '<p style="margin-top:6px;font-size:14px">Secure checkout by Whop, a payment company, in a new tab. Card, Apple Pay or PayPal.</p>' +
-    '<label for="proKey"><b>Bought it, or have a gift code? Enter the email you paid with, or the code.</b></label>' +
+    '<label for="proKey"><b>Signed up, or have a gift code? Enter the email you used at checkout, or the code.</b></label>' +
     '<div class="row" style="margin-top:6px"><input type="email" id="proKey" placeholder="you@example.com or gift code" style="flex:1 1 220px;width:auto"><button class="btn" id="btnUnlock">Unlock Pro</button></div>' +
     '<div id="proMsg" role="status" style="margin-top:6px"></div>';
   $('btnBuy').href = buyUrl();
@@ -1418,8 +1429,8 @@ function unlock(){
     .then(function(r){ if(!r.ok) throw new Error('http ' + r.status); return r.json(); })
     .then(function(j){
       unlocking = false;
-      if(j && j.ok && j.valid){ PRO = {email: v.toLowerCase()}; track('pro-unlocked'); unlocked('Pro unlocked. Thank you!'); }
-      else if(j && j.ok){ track('pro-notfound'); msg.innerHTML = '<span class="err">No purchase found for that email. Use the email you typed at checkout. Just paid? Wait a minute and try again.</span>'; }
+      if(j && j.ok && j.valid){ PRO = {email: v.toLowerCase(), checked: Date.now()}; track('pro-unlocked'); unlocked('Pro unlocked. Thank you!'); }
+      else if(j && j.ok){ track('pro-notfound'); msg.innerHTML = '<span class="err">No Pro found for that email. Use the email you typed at checkout. Just signed up? Wait a minute and try again.</span>'; }
       else throw new Error('bad reply');
     }).catch(function(){ unlocking = false; msg.innerHTML = '<span class="err">Couldn\'t reach the checker. Check your connection and try again in a few minutes.</span>'; });
 }
@@ -2005,6 +2016,7 @@ document.addEventListener('paste', function(e){
 });
 
 renderAll();
+recheckPro();
 /* u-return: their own order book was saved on an earlier day (before 12-06 there was no bo.uday: those browsers start counting from today) */
 if(!S.example){ (function(){ var d = ''; try{ d = localStorage.getItem('bo.uday') || ''; if(!d) localStorage.setItem('bo.uday', uToday()); }catch(e){} if(d && d < uToday()) trackU('u-return'); })(); }
 try{ var seenPro = false; new IntersectionObserver(function(es){ es.forEach(function(x){ if(x.isIntersecting && !seenPro && !isPro() && !autoScrolled && (touched || window.scrollY > 300)){ seenPro = true; track('pro-view'); } }); }).observe($('proSec')); }catch(e){}
