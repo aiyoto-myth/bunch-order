@@ -1437,7 +1437,7 @@ function unlock(){
   if(!v){ msg.innerHTML = '<span class="err">Type the email you paid with, or your gift code.</span>'; return; }
   if(v.indexOf('@') < 0){
     if(!window.crypto || !crypto.subtle){ msg.innerHTML = '<span class="err">This browser can\'t check codes. Try another browser.</span>'; return; }
-    unlocking = true;
+    unlocking = true; msg.textContent = 'Checking…';
     sha256hex(v.toUpperCase().replace(/\s+/g, '')).then(function(hx){ return giftAsk(hx).then(function(){ return hx; }); }).then(function(hx){
       unlocking = false;
       if(GIFT.indexOf(hx) >= 0){ PRO = {gift: hx.slice(0, 12)};
@@ -1690,7 +1690,7 @@ document.addEventListener('click', function(e){
     else if(same && !isPro() && S.book.length >= FREE_BOOK){ nudgePro('The free recipe book keeps ' + FREE_BOOK + ' recipes. Pro keeps all of them.', 'book'); return; }
     else if(same) S.book.push({id: uid('b'), name: x.name.trim() + ' (' + (S.book.length + 1) + ')', recipe: cloneRecipe(rc)});
     else S.book.push({id: uid('b'), name: x.name.trim() || 'Recipe ' + (S.book.length + 1), recipe: cloneRecipe(rc)});
-    track('book-save'); changed(); renderSheet(); say('Saved to your recipe book. Add it to any event with "+ From recipe book".'); return;
+    track('book-save'); changed(); renderSheet(); say('Saved to your recipe book. Pick it under "Recipe book" below and click "Add to this event".'); return;
   }
   if(d.radd){ x = findPiece(d.radd); if(!x) return; x.recipe.push({f: '', n: ''}); changed(); renderSheet(); var rr = document.querySelectorAll('[data-rf^="' + x.id + ':"]'); if(rr.length) rr[rr.length - 1].focus(); return; }
   if(d.rdel){ x = rowRef(d.rdel); if(!x) return; x.p.recipe.splice(x.j, 1); changed(true); renderSheet(); renderFlowers(); renderPad(); return; }
