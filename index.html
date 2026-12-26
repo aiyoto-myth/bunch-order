@@ -7,6 +7,8 @@
 <title>Bunch Order: one wholesale flower order for the whole weekend</title>
 <meta name="description" content="Free flower order calculator for event florists. Enter your recipes and piece counts. Get the wholesale order rounded up to full bunches, with your breakage buffer, the extra stems, and each event's flower cost. No sign-up.">
 <link rel="canonical" href="https://samsbench.com/bunch-order/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231f3d2f'/%3E%3Ccircle cx='32' cy='24' r='9' fill='%23c92a62'/%3E%3Ccircle cx='21' cy='31' r='8' fill='%23f7d9e4'/%3E%3Ccircle cx='43' cy='31' r='8' fill='%23f7d9e4'/%3E%3Cpath d='M32 33v19M24 38l8 8 8-8' fill='none' stroke='%23fbf6ea' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<meta property="og:type" content="website">
 <meta property="og:title" content="Bunch Order: your recipes in, one wholesale order out">
 <meta property="og:description" content="Rounded up to full bunches, with your breakage buffer, the extra stems and each event's flower cost. Free, no sign-up.">
 <meta property="og:url" content="https://samsbench.com/bunch-order/">
@@ -210,6 +212,7 @@ footer a{color:inherit;font-weight:600}
   .odet .g{grid-template-columns:1fr}
 }
 @media print{
+  @page{margin:12mm}
   body{background:#fff}
   body > *:not(#printArea){display:none!important}
   #printArea{display:block!important;font:12pt/1.35 "Public Sans",Arial,sans-serif;color:#000}
@@ -280,7 +283,7 @@ footer a{color:inherit;font-weight:600}
   </div>
 </div></section>
 
-<footer><div class="wrap">Bunch Order is a small tool from <a href="https://samsbench.com/">samsbench.com</a>, where the other tools live too. Bunch sizes and prices vary by wholesaler and season: check yours.</div><p class="sb-contact" style="margin:10px 0 0;font-size:14px">Questions or refunds: <a href="mailto:sam@samsbench.com">sam@samsbench.com</a> · <a href="https://samsbench.com/privacy/">Privacy</a> · <a href="https://samsbench.com/terms/">Terms</a> · <a href="https://samsbench.com/refund/">Refunds (30 days)</a></p></footer>
+<footer><div class="wrap">Bunch Order is a small tool from <a href="https://samsbench.com/">All tools at samsbench.com</a>. Bunch sizes and prices vary by wholesaler and season: check yours.<p class="sb-contact" style="margin:10px 0 0;font-size:14px">Questions or refunds: <a href="mailto:sam@samsbench.com">sam@samsbench.com</a> · <a href="https://samsbench.com/privacy/">Privacy</a> · <a href="https://samsbench.com/terms/">Terms</a> · <a href="https://samsbench.com/refund/">Refunds (30 days)</a></p></div></footer>
 <div id="mbar"><span><b id="mbarN"></b><b id="mbarC"></b></span><button class="btn small" id="btnToPad">See order</button></div>
 <div id="toast" role="status" aria-live="polite" hidden></div>
 <div class="modal" id="pasteDlg" hidden><div class="dlg" id="pasteBox" role="dialog" aria-modal="true" aria-labelledby="pasteH">
@@ -1313,7 +1316,7 @@ function renderPad(){
     '<div><label class="tiny" for="oSubs">Substitutions</label><select id="oSubs"><option value="ask"' + (S.subs === 'ask' ? ' selected' : '') + '>Ask me first</option><option value="ok"' + (S.subs === 'ok' ? ' selected' : '') + '>Subs OK</option><option value="no"' + (S.subs === 'no' ? ' selected' : '') + '>No subs</option></select></div>' +
     '</div></details>';
   if(!o.lines.length){
-    h += '<div class="empty">Add a piece, how many, and the stems of each flower in one. The order builds here as you type.</div>';
+    h += '<div class="empty">Add a piece, how many, and the stems of each flower in one. The order builds here as you type.<div style="margin-top:10px"><button class="btn small" id="btnLoadEx">Load realistic sample weekend</button></div></div>';
   } else {
     var guesses = o.lines.filter(function(l){ var f = flower(l.f); return f && !f.ok && l.unit !== 'stem' && !l.noSize; }).length;
     supplierBlocks(o.lines).forEach(function(blk){
@@ -1338,7 +1341,7 @@ function renderPad(){
   h += saveBox(evs);
   var dis = o.lines.length ? '' : ' disabled', blocks = supplierBlocks(o.lines).filter(function(b){ return b.lines.some(function(l){ return l.noSize || l.units > 0; }); });
   h += '<div class="actions">' + (blocks.length > 1 ? blocks.map(function(b){ return '<button class="btn dark" data-copysup="' + esc(b.key) + '">Copy ' + esc(b.key === '~none' ? 'unassigned' : b.sup) + ' order</button>'; }).join('') : '<button class="btn dark" id="btnCopy"' + dis + '>Copy for wholesaler</button>') +
-    '<button class="btn" id="btnPrint"' + dis + '>Print order</button><button class="btn" id="btnMake"' + dis + '>Print make sheets</button></div>';
+    '<button class="btn" id="btnCsv"' + dis + '>Download CSV</button><button class="btn" id="btnPrint"' + dis + '>Print order</button><button class="btn" id="btnMake"' + dis + '>Print make sheets</button></div>';
   keepFocus(function(){ $('padIn').innerHTML = h; });
   $('mbarN').textContent = unitsText(o.units); $('mbarC').textContent = o.cost ? ' · ' + money(o.cost) + (o.unpriced ? ' + ' + o.unpriced + ' unpriced' : '') : '';
   if(built && ownEdit && o.lines.length){ trackOnce('order-made'); trackU('u-result'); }   // u-result = the wholesale order from their own pieces (order-made)
@@ -1386,10 +1389,10 @@ function renderPro(){
     '<li><b>A recipe book with no limit</b> (free keeps ' + FREE_BOOK + ' recipes): your centerpiece and bouquet recipes, ready for every wedding.</li>' +
     '<li><b>Make sheets for every event</b> in one print.</li></ul>' +
     '<p>The free version does the whole order for one event at a time, for as long as you like. Pro is free for the first month, then ' + esc(PRICE) + ' a month. Cancel any time.</p>' +
-    '<div class="row"><a class="btn pink" id="btnBuy" href="#" target="_blank" rel="noopener">Try Pro free for a month</a></div>' +
-    '<p style="margin-top:6px;font-size:14px">Secure checkout by Whop, a payment company, in a new tab. Card, Apple Pay or PayPal.</p>' +
+    '<div class="row"><a class="btn pink" id="btnBuy" href="#" target="_blank" rel="noopener noreferrer">Try Pro free for a month</a></div>' +
+    '<p style="margin-top:6px;font-size:14px">Secure checkout via Whop in a new tab · Card, Apple Pay or PayPal · 30-day refunds.</p>' +
     '<label for="proKey"><b>Signed up, or have a gift code? Enter the email you used at checkout, or the code.</b></label>' +
-    '<div class="row" style="margin-top:6px"><input type="email" id="proKey" placeholder="you@example.com or gift code" style="flex:1 1 220px;width:auto"><button class="btn" id="btnUnlock">Unlock Pro</button></div>' +
+    '<div class="row" style="margin-top:6px"><input type="text" id="proKey" autocomplete="email" spellcheck="false" placeholder="you@example.com or gift code" style="flex:1 1 220px;width:auto"><button class="btn" id="btnUnlock">Unlock Pro</button></div>' +
     '<div id="proMsg" role="status" style="margin-top:6px"></div>';
   $('btnBuy').href = buyUrl();
 }
@@ -1407,7 +1410,7 @@ function sha256hex(s){
   });
 }
 var unlocking = false;
-function unlocked(how){ lsSet(PROKEY, PRO); renderPad(); renderPro(); say(how); }
+function unlocked(how){ lsSet(PROKEY, PRO); renderSheet(); renderPad(); renderPro(); say(how); }
 function unlock(){
   var v = $('proKey').value.trim(), msg = $('proMsg');
   if(unlocking || isPro()) return;
@@ -1459,6 +1462,45 @@ function orderText(only){   // only = a supplier key: that supplier's order alon
   });
   t += '\nTotal: ' + unitsText(units) + '\nThank you!\n';
   return t;
+}
+function csvCell(v){
+  var s = String(v == null ? '' : v);
+  if(/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+  return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+}
+function orderCsv(){
+  var evs = orderEvents(), o = lastOrder;
+  var rows = [['Supplier', 'Group', 'Flower', 'Order Qty', 'Unit', 'Stems/Unit', 'Stems Needed', 'Buffer %', 'Buffer Stems', 'On Hand Used', 'Extra Stems', 'Unit Price', 'Line Cost']];
+  supplierBlocks(o.lines).forEach(function(blk){
+    BO.GROUPS.forEach(function(g){
+      blk.lines.filter(function(l){ return l.group === g; }).forEach(function(l){
+        rows.push([
+          blk.key === '~none' ? '' : (blk.sup || ''),
+          g,
+          l.name || '',
+          l.noSize ? '' : l.units,
+          l.unit,
+          l.noSize ? '' : l.size,
+          l.need,
+          l.buf,
+          l.bufStems,
+          l.onhandUsed,
+          l.extra === null ? '' : l.extra,
+          l.price === null ? '' : l.price,
+          l.cost === null ? '' : l.cost.toFixed(2)
+        ]);
+      });
+    });
+  });
+  if(evs.length > 1 && o.cost){
+    rows.push([]);
+    rows.push(['Event', 'Date', 'Stems', 'Flower Cost']);
+    o.events.forEach(function(x){
+      var e = S.events.filter(function(z){ return z.id === x.id; })[0];
+      rows.push([evLabel(e), x.date || '', x.stems, x.cost.toFixed(2)]);
+    });
+  }
+  return rows.map(function(r){ return r.map(csvCell).join(','); }).join('\r\n') + '\r\n';
 }
 function copy(text, ok){
   function fallback(){ var ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.top = '-1000px'; document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); say(ok); }catch(e){ say('Copy failed. Select the text and copy it by hand.'); } ta.remove(); }
@@ -1540,7 +1582,7 @@ document.addEventListener('input', function(e){
   if(d.pname){ x = findPiece(d.pname); if(x){ x.name = t.value.slice(0, 80); changed(); renderPad(); } return; }
   if(d.pqty){ x = findPiece(d.pqty); if(x){ x.qty = t.value === '' ? 0 : intOrBlank(t.value, 9999); changed(true); pieceStems(); renderPad(); } return; }
   if(d.rn){ x = rowRef(d.rn); if(x && x.r){ x.r.n = intOrBlank(t.value, 9999); changed(true); pieceStems(); renderPad(); } return; }
-  if(d.fsize){ x = flower(d.fsize); if(x){ var sz = Math.floor(+t.value); x.size = sz >= 2 ? Math.min(9999, sz) : ''; x.ok = true; changed(true); renderPad(); var g = t.parentNode.querySelector('.guess'); if(g) g.remove(); } return; }
+  if(d.fsize){ x = flower(d.fsize); if(x){ var sz = Math.floor(+t.value); x.size = sz >= 1 ? Math.min(9999, sz) : ''; x.ok = true; changed(true); renderPad(); var g = t.parentNode.querySelector('.guess'); if(g) g.remove(); } return; }
   if(d.fprice){ x = flower(d.fprice); if(x){ x.price = t.value === '' || !(+t.value >= 0) ? '' : Math.min(99999, +t.value); changed(); renderPad(); } return; }
   if(d.fonhand){ x = flower(d.fonhand); if(x){ x.onhand = intOrBlank(t.value, 99999); changed(true); renderPad(); } return; }
   if(d.fbuf){ x = flower(d.fbuf); if(x){ x.buf = t.value === '' || !(+t.value >= 0) ? '' : Math.min(100, +t.value); changed(true); renderPad(); } return; }
@@ -1576,7 +1618,7 @@ document.addEventListener('change', function(e){
   }
   if(d.fgroup){ x = flower(d.fgroup); if(x){ x.group = BO.GROUPS.indexOf(t.value) >= 0 ? t.value : 'flowers'; changed(); renderPad(); } return; }
   if(d.funit){ x = flower(d.funit); if(x){ x.unit = BO.UNITS.indexOf(t.value) >= 0 ? t.value : 'bunch';
-    var typed = x.ok && +x.size >= 2;   // a size the florist typed survives a bunch <-> box switch
+    var typed = x.ok && +x.size >= 1;   // a size the florist typed survives a bunch <-> box switch
     if(x.unit === 'stem') x.size = 1;
     else if(!typed && x.unit === 'box'){ x.size = ''; x.ok = true; }
     else if(!typed){ var gs = BO.guessSale(x.name); x.size = gs.unit === 'bunch' ? gs.size : 10; x.ok = false; }
@@ -1638,6 +1680,10 @@ document.addEventListener('click', function(e){
   if(t.id === 'btnShare'){ var own = lsGet('bo.own', []), me = PER && !/-s$/.test(PER) && !SELFTEST ? PER : (Array.isArray(own) && own.length ? own[own.length - 1] : '');   // this page's own code first
     copy('https://samsbench.com/bunch-order/?via=' + (me ? me + '-s' : 'share'), 'Link copied. Paste it into an email or message.'); trackOnce('share-copy'); return; }
   if(t.id === 'btnBlank'){ S = blank(); touched = true; built = true; trackOnce('tool-start'); save(); renderAll(); $('evName').focus(); return; }
+  if(t.id === 'btnLoadEx'){
+    if(hasOwn() && !confirm('Replace your current events and flowers with the sample weekend?')) return;
+    S = example(); try{ localStorage.removeItem(KEY); }catch(err){} renderAll(); say('Sample weekend loaded.'); return;
+  }
   if(t.id === 'btnNewWeek'){
     if(!confirm('Start next week?\n\nThis clears your ' + S.events.length + ' event' + (S.events.length > 1 ? 's' : '') + ' and the pickup date. Your flowers, prices and recipe book stay.\nA backup of this week downloads first.')) return;
     downloadBackup('bunch-order-week-'); var e0 = newEvent(); S.events = [e0]; S.sel = e0.id; S.inOrder = {}; S.pickup = ''; S.example = false;
@@ -1651,6 +1697,14 @@ document.addEventListener('click', function(e){
     var to = blk && key !== '~none' ? blk.sup : 'your wholesaler';
     var gs = (blk ? blk.lines : lastOrder.lines).filter(function(l){ var f = flower(l.f); return f && !f.ok && l.unit !== 'stem' && !l.noSize && l.units > 0; }).length;
     copy(orderText(key), miss ? 'Copied, but ' + miss + ' flower' + (miss > 1 ? 's have' : ' has') + ' no bunch size yet: marked ?? in the text.' : gs ? 'Copied. ' + gs + ' bunch size' + (gs > 1 ? 's are' : ' is') + ' our guess, marked with ? in the text. Check them under Your flowers.' : 'Order copied. Paste it into a text or email to ' + to + '.'); return;
+  }
+  if(t.id === 'btnCsv'){
+    if(!lastOrder || !lastOrder.lines.length) return; flushLater(); renderPad();
+    trackOnce('order-used'); if(built) trackU('u-export');
+    var blob = new Blob([orderCsv()], {type: 'text/csv;charset=utf-8'}), a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = 'bunch-order-' + new Date().toISOString().slice(0, 10) + '.csv';
+    document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500);
+    say('CSV downloaded.'); return;
   }
   if(t.id === 'btnPrint'){ if(!lastOrder || !lastOrder.lines.length) return; track('print-order'); if(built) trackU('u-export'); doPrint('order'); return; }
   if(t.id === 'btnMake'){ if(!lastOrder || !lastOrder.lines.length) return; track('print-make'); if(built) trackU('u-export'); doPrint('make'); return; }
@@ -1707,7 +1761,7 @@ document.addEventListener('focusout', function(){ if(LATE){ LEFT = true; setTime
 document.addEventListener('pointerdown', function(e){ PTR = true; EAT = false; if(LATE && !isField(e.target)){ redraw(); EAT = !document.documentElement.contains(e.target); } }, true);   // a button drawn before the change must not act on the new data
 ['pointerup', 'pointercancel'].forEach(function(n){ document.addEventListener(n, function(){ PTR = false; if(LATE && LEFT) setTimeout(function(){ if(LATE) redraw(); }, 0); }, true); });
 window.addEventListener('click', function(e){ if(EAT){ EAT = false; e.stopPropagation(); e.preventDefault(); } }, true);
-function takePro(){ PRO = lsGet(PROKEY, null); renderPad(); renderPro(); }
+function takePro(){ PRO = lsGet(PROKEY, null); renderSheet(); renderPad(); renderPro(); }
 
 /* ---------- paste your recipes (12-04): read what she pastes (BOP in paste.js), show it for checking, then add it ----------
    Nothing changes until she presses Add. What we are unsure of needs one click: one choice each for ranges / sprigs / bunch amounts,
