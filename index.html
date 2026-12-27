@@ -184,12 +184,11 @@ footer a{color:inherit;font-weight:600}
 .pvr{display:grid;grid-template-columns:minmax(0,1fr) 70px 36px;gap:6px 8px;align-items:center;margin-top:6px}
 .pvr.out input{text-decoration:line-through;opacity:.75}
 .pvr .chip,.pvph .chip{grid-column:1/-1;margin-top:-2px}
-.chip{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:2px 7px;margin-right:6px}
+.chip{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:2px 7px;margin-right:6px;line-height:30px}
 .chip.ok{background:#e3f2e8;color:var(--ok)}
 .chip.new{background:#efe6d0;color:#5c4a1f}
 .chip.q{background:var(--warnBg);color:var(--warn)}
 .chip .link{min-height:30px;padding:2px 8px;font-size:13px;margin-left:2px;border-radius:6px;background:rgba(255,255,255,.7)}
-.chip{line-height:30px}
 .pvx{border:0;background:none;font-size:22px;line-height:1;cursor:pointer;width:36px;height:36px;display:inline-flex;align-items:center;justify-content:center;border-radius:6px}
 .pvx:hover{background:#efe1c2}
 .need{outline:3px solid #e3b45d;outline-offset:1px}
@@ -1059,7 +1058,7 @@ var PER_EV = {'tool-start':1, 'order-made':1, 'pro-gift':1, 'buy-click':1, 'boug
 var FUNNEL_EV = {'tool-start':1, 'order-made':1, 'event-2':1, 'order-used':1, 'copy-order':1, 'print-order':1, 'print-make':1,
                  'savings-shown':1, 'pro-view':1, 'pro-limit':1, 'limit-book':1, 'limit-combine':1, 'buy-click':1, 'bought-return':1,
                  'pro-unlocked':1, 'pro-notfound':1, 'pro-gift':1, 'combine-used':1, 'book-save':1, 'new-week':1, 'share-copy':1, 'paste-used':1, 'pro-lapsed':1};
-var ONCE = {}, QUEUE = [], SENDING = false, GC_READY = 0, MARK = {};
+var ONCE = {}, QUEUE = [], SENDING = false, GC_READY = 0, GC_WAITS = 0, MARK = {};
 function store(scope){ try{ return scope === 'l' ? localStorage : sessionStorage; }catch(e){ return null; } }
 function once(n, scope){   // 's' = once per visit (a reload is not a new visit), 'l' = once per browser; marked seen only when the hit leaves
   var st = store(scope); try{ if(st && st.getItem('bo.seen.' + n)) return; }catch(e){}
@@ -1069,6 +1068,7 @@ function track(name){
   try{
     if(name === 'tool-start' && SHARE_EV){ var se = SHARE_EV, mine = lsGet('bo.own', []); SHARE_EV = ''; lsSet('bo.shp', null);
       if(!(Array.isArray(mine) && mine.indexOf(se.slice(4, -2)) >= 0)) once(se, 'l'); }   // not if this browser opened that person's own link meanwhile, e.g. in another tab (11-30) // someone the link was passed to really used it (typing a gift code alone is not use: user 11-30)
+    if(GC_WAITS > 60 || QUEUE.length >= 200) return;
     if(SRC && FUNNEL_EV[name]){ QUEUE.push(name + '.' + GROUP); if(PER && PER_TAG && PER_EV[name]) QUEUE.push(name + '.' + PER); }
     if(SELFTEST){ if(name.indexOf('via-') === 0) QUEUE.push(name); else if(!FUNNEL_EV[name]) QUEUE.push(name + '.' + SRC); drain(); return; }   // self-test: tagged names only
     QUEUE.push(name); drain();
@@ -1080,7 +1080,10 @@ function send(n){
 }
 function drain(){
   if(SENDING || !QUEUE.length) return;
-  if(!(window.goatcounter && window.goatcounter.count)){ SENDING = true; setTimeout(function(){ SENDING = false; drain(); }, 400); return; }
+  if(!(window.goatcounter && window.goatcounter.count)){
+    if(++GC_WAITS > 60){ QUEUE.length = 0; MARK = {}; return; }
+    SENDING = true; setTimeout(function(){ SENDING = false; drain(); }, 400); return;
+  }
   if(!GC_READY){ GC_READY = Date.now(); }
   if(Date.now() - GC_READY < 700){ SENDING = true; setTimeout(function(){ SENDING = false; drain(); }, 700 - (Date.now() - GC_READY)); return; }
   SENDING = true; send(QUEUE.shift());
@@ -1215,9 +1218,10 @@ function plural(name, n){ name = String(name); if(n === 1 || /s$/i.test(name)) r
 var toastT = 0;
 function say(t){ var el = $('toast'); el.textContent = t; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(function(){ el.hidden = true; }, 3600); }
 /* keep keyboard focus on the "same" control across a re-render (matched by id or its first data-* attribute) */
+function cssEsc(v){ return (window.CSS && CSS.escape) ? CSS.escape(v) : String(v).replace(/["\\]/g, '\\$&'); }
 function keepFocus(fn){
   var a = document.activeElement, key = null;
-  if(a && a !== document.body){ if(a.id) key = '#' + a.id; else for(var i = 0; i < a.attributes.length; i++){ var at = a.attributes[i]; if(at.name.indexOf('data-') === 0){ key = '[' + at.name + '="' + at.value + '"]'; break; } } }
+  if(a && a !== document.body){ if(a.id) key = '#' + cssEsc(a.id); else for(var i = 0; i < a.attributes.length; i++){ var at = a.attributes[i]; if(at.name.indexOf('data-') === 0){ key = '[' + at.name + '="' + cssEsc(at.value) + '"]'; break; } } }
   fn();
   if(key){ try{ var b = document.querySelector(key); if(b && b !== a) b.focus(); }catch(e){} }
 }
@@ -1585,6 +1589,7 @@ function flushLater(){ var q = pending; pending = []; q.forEach(function(fn){ fn
 document.addEventListener('pointerdown', function(){ pointerDown = true; }, true);
 document.addEventListener('pointerup', function(){ pointerDown = false; setTimeout(flushLater, 0); }, true);   // after the click has run
 document.addEventListener('pointercancel', function(){ pointerDown = false; setTimeout(flushLater, 0); }, true);
+window.addEventListener('blur', function(){ if(pointerDown){ pointerDown = false; setTimeout(flushLater, 0); } });
 function downloadBackup(prefix){
   var blob = new Blob([JSON.stringify(S, null, 1)], {type: 'application/json'}), a = document.createElement('a');
   a.href = URL.createObjectURL(blob); a.download = prefix + new Date().toISOString().slice(0, 10) + '.json'; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500);
@@ -1620,7 +1625,7 @@ document.addEventListener('change', function(e){
     else {
       var m = BO.match(name, S.flowers), f = null;
       if(m && m.exact) f = m.f;
-      else if(m && confirm('Did you mean "' + m.f.name + '"?\n\nOK uses "' + m.f.name + '" from your list.\nCancel adds "' + name + '" as a new flower.')) f = m.f;
+      else if(m){ var useNear = confirm('Did you mean "' + m.f.name + '"?\n\nOK uses "' + m.f.name + '" from your list.\nCancel adds "' + name + '" as a new flower.'); pointerDown = false; if(useNear) f = m.f; }
       if(!f){ f = newFlower(name); S.flowers.push(f); }
       x.r.f = f.id; if(t.value !== f.name) t.value = f.name;
     }
@@ -1631,7 +1636,9 @@ document.addEventListener('change', function(e){
     var nm = t.value.trim().replace(/\s+/g, ' ').slice(0, 80), other = nm ? S.flowers.filter(function(f){ return f !== x && BO.norm(f.name) === BO.norm(nm); })[0] : null;
     if(!nm){ t.value = x.name; say('A flower needs a name. Kept "' + x.name + '".'); return; }
     if(other){
-      if(confirm('"' + other.name + '" is already in your list. Merge them?\n\nRecipes using either will use "' + other.name + '" with its bunch size and price; cooler stems are added together.')){ mergeFlower(x, other); changed(true); }
+      var doMerge = confirm('"' + other.name + '" is already in your list. Merge them?\n\nRecipes using either will use "' + other.name + '" with its bunch size and price; cooler stems are added together.');
+      pointerDown = false;
+      if(doMerge){ mergeFlower(x, other); changed(true); }
       else { x.name = nm + ' (2)'; changed(); }
     } else { x.name = nm; changed(); }
     later(function(){ keepFocus(function(){ renderFlowers(); renderSheet(); }); renderPad(); }); return;
@@ -1735,9 +1742,9 @@ document.addEventListener('click', function(e){
   if(t.id === 'btnBackup' || t.id === 'btnBackupTop'){ track('backup'); downloadBackup('bunch-order-backup-'); return; }
   if(t.id === 'btnRestore'){
     var f = document.createElement('input'); f.type = 'file'; f.accept = '.json,application/json';
-    f.onchange = function(){ var rd = new FileReader(); rd.onload = function(){ try{ var o = JSON.parse(rd.result); if(!valid(o)) throw 0;
+    f.onchange = function(){ var rd = new FileReader(); rd.onerror = function(){ say('Could not read that file.'); }; rd.onload = function(){ try{ var o = JSON.parse(rd.result); if(!valid(o)) throw 0;
       o.example = false;
-      if(hasOwn() && JSON.stringify(o) !== JSON.stringify(S) && !confirm('Replace everything in Bunch Order on this device with this backup?\n\nWhat is here now (' + counted(S.events.length, 'event') + ', ' + counted(S.flowers.length, 'flower') + ', ' + counted(S.book.length, 'saved recipe') + ') will be gone. To keep it, cancel and save a backup first.')) return; S = o; touched = true; built = true; save(); renderAll(); track('restore'); say('Backup restored.'); uEdit(); }catch(err){ say('That file is not a Bunch Order backup.'); } }; if(f.files[0]) rd.readAsText(f.files[0]); };
+      if(hasOwn() && JSON.stringify(o) !== JSON.stringify(S) && !confirm('Replace everything in Bunch Order on this device with this backup?\n\nWhat is here now (' + counted(S.events.length, 'event') + ', ' + counted(S.flowers.length, 'flower') + ', ' + counted(S.book.length, 'saved recipe') + ') will be gone. To keep it, cancel and save a backup first.')) return; S = o; touched = true; built = true; save(); renderAll(); track('restore'); say('Backup restored.'); uEdit(); }catch(err){ say('That file is not a Bunch Order backup.'); } }; if(f.files[0]) rd.readAsText(f.files[0]); f.onchange = null; };
     f.click(); return;
   }
 });
@@ -1764,7 +1771,7 @@ function drawSaved(){ $('exNote').hidden = !S.example; renderTabs(); renderSheet
 function redraw(){
   LATE = LEFT = false;
   var a = document.activeElement, q = '', s = null, b = null;
-  if(a && a !== document.body){ q = Array.prototype.map.call(a.attributes, function(x){ return x.name.indexOf('data-') === 0 ? '[' + x.name + '="' + x.value + '"]' : ''; }).join(''); try{ s = [a.selectionStart, a.selectionEnd]; }catch(e){} }
+  if(a && a !== document.body){ q = Array.prototype.map.call(a.attributes, function(x){ return x.name.indexOf('data-') === 0 ? '[' + x.name + '="' + cssEsc(x.value) + '"]' : ''; }).join(''); try{ s = [a.selectionStart, a.selectionEnd]; }catch(e){} }
   drawSaved();
   if(!a || a === document.body || document.activeElement === a) return;
   try{ b = a.id ? document.getElementById(a.id) : q ? document.querySelector(q) : null;
@@ -1795,7 +1802,7 @@ function openPaste(text, file){
   if(text !== undefined){ $('pasteIn').value = text; readPaste(file || ''); } else if($('pasteIn').value.trim()) readPaste(); else renderPaste();
   setTimeout(function(){ if(!$('pasteIn').value) $('pasteIn').focus(); else $('btnPasteClose').focus(); }, 30);
 }
-function closePaste(){ $('pasteDlg').hidden = true; document.body.style.overflow = ''; if(pasteOpener && pasteOpener.focus){ try{ pasteOpener.focus(); }catch(e){} } pasteOpener = null; }
+function closePaste(){ clearTimeout(pasteT); $('pasteDlg').hidden = true; $('pastePv').innerHTML = ''; if(!$('pasteIn').value.trim()) PS = null; document.body.style.overflow = ''; if(pasteOpener && pasteOpener.focus){ try{ pasteOpener.focus(); }catch(e){} } pasteOpener = null; }
 function emptyEvent(e){ return !e.name.trim() && !hasStems(e); }
 function readPaste(file){
   var text = $('pasteIn').value;
@@ -2000,7 +2007,7 @@ function readPasteFile(file){
     openPaste(); $('pastePv').innerHTML = '<div class="ask">We can\'t open ' + esc(file.name.split('.').pop().toUpperCase()) + ' files here. Open it, select your recipes, copy, and paste them in the box. (In Excel or Sheets you can also save it as CSV.)</div>'; return;
   }
   if(file.size > 2e6){ openPaste(); $('pastePv').innerHTML = '<div class="ask">That file is too big for recipes (over 2 MB).</div>'; return; }
-  var rd = new FileReader(); rd.onload = function(){ openPaste(String(rd.result || ''), file.name); }; rd.readAsText(file);
+  var rd = new FileReader(); rd.onerror = function(){ say('Could not read that file.'); }; rd.onload = function(){ openPaste(String(rd.result || ''), file.name); }; rd.readAsText(file);
 }
 var pasteT = 0;
 document.addEventListener('input', function(e){
@@ -2112,7 +2119,7 @@ renderAll();
 recheckPro();
 /* u-return: their own order book was saved on an earlier day (before 12-06 there was no bo.uday: those browsers start counting from today) */
 if(!S.example){ (function(){ var d = ''; try{ d = localStorage.getItem('bo.uday') || ''; if(!d) localStorage.setItem('bo.uday', uToday()); }catch(e){} if(d && d < uToday()) trackU('u-return'); })(); }
-try{ var seenPro = false; new IntersectionObserver(function(es){ es.forEach(function(x){ if(x.isIntersecting && !seenPro && !isPro() && !autoScrolled && (touched || window.scrollY > 300)){ seenPro = true; track('pro-view'); } }); }).observe($('proSec')); }catch(e){}
+try{ var seenPro = false; if(!isPro()){ var proIo = new IntersectionObserver(function(es){ es.forEach(function(x){ if(x.isIntersecting && !seenPro && !isPro() && !autoScrolled && (touched || window.scrollY > 300)){ seenPro = true; track('pro-view'); proIo.disconnect(); } else if(isPro()){ proIo.disconnect(); } }); }); proIo.observe($('proSec')); } }catch(e){}
 window.addEventListener('wheel', function(){ autoScrolled = false; }, {passive: true}); window.addEventListener('touchmove', function(){ autoScrolled = false; }, {passive: true});
 if(GC_CODE){ var gs = document.createElement('script'); gs.async = true; gs.src = '//gc.zgo.at/count.js'; gs.setAttribute('data-goatcounter', 'https://' + GC_CODE + '.goatcounter.com/count');
   if(SELFTEST) gs.setAttribute('data-goatcounter-settings', '{"no_onload":true}');   // self-test: no untagged pageview either
